@@ -197,7 +197,7 @@ Two things to know when you filter on the same attribute you are faceting on:
 > Finds all objects in the Department of Ancient and Byzantine Art & Numismatics.
 >
 > https://api.harvardartmuseums.org/object?after=accessionyear:2020  
-> Finds all objects accessioned in or after the year 2020.
+> Finds all objects accessioned after the year 2020.
 >
 > https://api.harvardartmuseums.org/object?before=dateend:1800  
 > Finds all objects whose creation ended before 1800.
@@ -242,7 +242,7 @@ To keep responses reasonably sized, the output from a get objects request contai
     },
     "records": [
         {
-            "accessionyear": "1969",
+            "accessionyear": 1969,
             "technique": null,
             "mediacount": 0,
             "edition": null,
