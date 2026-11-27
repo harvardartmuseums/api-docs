@@ -206,7 +206,7 @@ Use `perceptual` to find duplicate or near-duplicate photography of the same wor
             "accesslevel": 1,
             "format": "image/jpeg",
             "_score": 0.8751681
-        },
+        }
     ],
     "perceptual": [],
     "color": []
