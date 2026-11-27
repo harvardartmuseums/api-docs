@@ -70,7 +70,7 @@ Semantic search reads the prose attached to a record. What that means differs by
 
 | Resource | Text searched |
 | :--------- | :----- |
-| object | visual summaries, commentary, label text, contextual text, technical details, image descriptions, and discovery hooks |
+| object | summaries, commentary, label text, contextual text, technical details, image descriptions, and discovery hooks |
 | image | image descriptions |
 | exhibition | description, short description, and image descriptions |
 | publication | description, short description, and image descriptions |
