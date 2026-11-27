@@ -39,10 +39,12 @@ Include one or more of the following parameters to filter the items.
     "records": [
         {
             "id": 37536066,
+            "accesslevel": 1,
+            "mnemonic": "ABH",
             "lastupdate": "2015-12-22T04:13:22-0500",
             "geo": {
-                "longitude": -71.114137,
-                "latitude": 42.376841
+                "lon": -71.114137,
+                "lat": 42.376841
             },
             "address": "29 Kirkland Street, Cambridge, MA 02138",
             "name": "Adolphus Busch Hall",
@@ -50,10 +52,12 @@ Include one or more of the following parameters to filter the items.
         },
         {
             "id": 37536057,
+            "accesslevel": 1,
+            "mnemonic": "32Q",
             "lastupdate": "2015-12-22T04:13:22-0500",
             "geo": {
-                "longitude": -71.114101,
-                "latitude": 42.374029
+                "lon": -71.114101,
+                "lat": 42.374029
             },
             "address": "32 Quincy Street, Cambridge, MA 02138",
             "name": "Harvard Art Museums",
@@ -61,10 +65,12 @@ Include one or more of the following parameters to filter the items.
         },
         {
             "id": 37536075,
+            "accesslevel": 1,
+            "mnemonic": "IBR",
             "lastupdate": "2015-12-22T04:13:22-0500",
             "geo": {
-                "longitude": -71.084585,
-                "latitude": 42.378
+                "lon": -71.084585,
+                "lat": 42.378
             },
             "address": "200 Inner Belt Road, Somerville, MA 02143",
             "name": "Somerville Research Facility",
@@ -88,13 +94,15 @@ Include one or more of the following parameters to filter the items.
 ```json
 {
     "id": 37536057,
+    "accesslevel": 1,
+    "mnemonic": "32Q",
     "lastupdate": "2015-12-22T04:13:22-0500",
     "name": "Harvard Art Museums",
     "siteid": 37536057,
     "address": "32 Quincy Street, Cambridge, MA 02138",
     "geo": {
-        "latitude": 42.374029,
-        "longitude": -71.114101
+        "lat": 42.374029,
+        "lon": -71.114101
     }
 }
 ```
