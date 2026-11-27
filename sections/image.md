@@ -195,18 +195,18 @@ Use `perceptual` to find duplicate or near-duplicate photography of the same wor
 {
     "semantic": [
         {
-            "id": 56,
-            "imageid": 56,
-            "baseimageurl": "https://nrs.harvard.edu/urn-3:HUAM:VRS10216",
+            "id": 286626,
+            "imageid": 286626,
+            "caption": null,
             "alttext": null,
             "description": null,
-            "caption": null,
-            "width": 2550,
-            "height": 1879,
-            "format": "image/jpeg",
+            "baseimageurl": "https://nrs.harvard.edu/urn-3:HUAM:INV173416_dynmc",
+            "height": 197,
+            "width": 1024,
             "accesslevel": 1,
-            "_score": 14.206
-        }
+            "format": "image/jpeg",
+            "_score": 0.8751681
+        },
     ],
     "perceptual": [],
     "color": []
