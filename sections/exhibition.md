@@ -22,7 +22,7 @@ Include one or more of the following parameters to filter the items.
 | id | pipe separated list of record IDs |
 | hasimage | 0 or 1 |
 | keyword | a keyword search string; this parameter searches exhibition titles, description, and people names related to the creation of the exhibition |
-| venue | “HAM” or "any" or "none" or VENUE ID or pipe separated list of VENUE IDs or VENUE NAME |
+| venue | “HAM” or "any" or "none" or VENUE ID or pipe separated list of VENUE IDs or VENUE FULLNAME |
 | person | PERSON ID or pipe separated list of PERSON IDs or PERSON NAME or "any" or "none" |
 | status | “current”, “past”, “upcoming” |
 | exact_title | EXACT URL ENCODED TITLE |
