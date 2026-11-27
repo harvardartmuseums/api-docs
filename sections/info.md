@@ -133,7 +133,8 @@ The manifest is maintained by hand, so treat it as a guide rather than a contrac
                 "pageviews",
                 "lastupdate",
                 "accession",
-                "rank"
+                "rank",
+                "objectnumber"
             ],
             "views": [
                 "core",
