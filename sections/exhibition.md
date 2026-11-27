@@ -55,7 +55,6 @@ Include one or more of the following parameters to filter the items.
             "title": "Colors of the Caucasus",
             "temporalorder": 2785,
             "exhibitionid": 225,
-            "color": null,
             "description": null,
             "venues": [
                 {
@@ -101,7 +100,6 @@ Include one or more of the following parameters to filter the items.
             "title": "David Smith: \"This work is my identity\"",
             "temporalorder": 3045,
             "exhibitionid": 249,
-            "color": null,
             "description": null,
             "poster": {
                 "caption": null,
@@ -154,7 +152,6 @@ Include one or more of the following parameters to filter the items.
     "enddate": "2013-06-01",
     "description": "This special exhibition showcases some 150 works from the Norma Jean Calderwood Collection of Islamic Art. Largely unpublished and little known, the collection includes important objects from the Persian cultural sphere, such as luxury glazed ceramics of the early Islamic era, illustrated manuscripts of medieval epic poems, and lacquerware of the early modern era. Among the manuscripts are folios of the Shahnama, by Firdawsi, and the Khamsa, by Nizami. The accompanying catalogue, published by the Harvard Art Museums and distributed by Yale University Press, offers illustrated entries and nine essays written by distinguished scholars and conservation scientists from a broad range of specialties. Curated by Mary McWilliams, Norma Jean Calderwood Curator of Islamic and Later Indian Art, Division of Asian and Mediterranean Art, Harvard Art Museums.\r\nIn Harmony marks the first time the museums are using an augmented reality app called Layar in the galleries. The free app, available for iPhone, iPad, or Android devices, gives visitors access to audio, video, and web links for several objects on display. \r\n\r\nSpecial docent-led tours of the exhibition will be offered on Wednesdays, February 13–May 29, 2013. These tours start in the Sackler Museum lobby at 2pm, last approximately an hour, and are included with admission. Special notice: The docent tour of In Harmony on Wednesday, May 1, has been canceled.\r\nIn conjunction with Harvard's Arts First celebration, special talks by undergraduate students on selected artworks in the exhibition will be given on Saturday, April 27, 2013, 11am to noon and 1pm to 2pm. Please note that attendance for these talks is limited and included with admission.\r\nThis exhibition and its accompanying catalogue have been made possible through the generous support of the late Stanford Calderwood.",
     "shortdescription": "A brilliant display of some 150 objects from the Persian cultural sphere, including fine ceramics, illustrated manuscripts, drawings, and lacquerware.",
-    "color": "#DF7845",
     "temporalorder": 3971,
     "id": 4236,
     "lastupdate": "2015-09-17T08:43:09-0400",
