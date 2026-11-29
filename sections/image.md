@@ -105,7 +105,7 @@ A record represents the concept of an image. An image can be represented by one 
 
 **renditionnumber** describes the unique name for the image; this often takes the form of a prefix + serial number; the prefix can provide hints as to when, why, and how we made the image   
 
-**date** describes either the date of creation of the image record in our collections management system OR the date of creation of the image itself (this is very fuzzy data)  
+**date** describes either the date of creation of the image record in our collections management system OR the date of creation of the image itself (this is very fuzzy data). It is stored as text rather than as a date, so sorting and range queries on it compare character by character  
 
 **baseimageurl** describes the primary internet address for the image delivered via a [IIIF image delivery service](https://github.com/harvardartmuseums/api-docs#iiif)  
 
@@ -174,7 +174,7 @@ Include one or more of the following parameters.
 | Parameter | Value |
 | :--------- | :----- |
 | apikey | YOUR API KEY ***required*** |
-| size | 0-9+; the number of records returned per signal; default is 10, maximum is 1000 |
+| size | 0-9+; the number of records returned per signal; default is 10, maximum is 100 |
 | fields | comma separated list of data fields you want in the output |
 
 Each record carries a `_score` showing how strong the match is. Scores are comparable within a signal but not across signals. Note that this response has no `info` block and no `records` wrapper.

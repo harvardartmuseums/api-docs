@@ -5,8 +5,8 @@ There are four ways to search the collections data.
 | Parameter | What it does | Available on |
 | :--------- | :----- | :----- |
 | q | A field-scoped query in [Elasticsearch query string syntax](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-query-string-query) | every resource |
-| keyword | A plain-language search run across many fields at once | object, image, exhibition, publication |
-| match | Controls how many `keyword` terms must match | object, image |
+| keyword | A plain-language search run across many preselected fields at once | object, image, exhibition, publication, video, audio |
+| match | Controls how many `keyword` terms must match | object, image, exhibition, publication, video, audio |
 | semantic | A natural language search that finds records by meaning | object, image, exhibition, publication, gallery, video, audio |
 
 ## Keyword search
@@ -16,11 +16,15 @@ The `keyword` parameter is the simplest way to search. Hand it a word or a phras
 > https://api.harvardartmuseums.org/object?keyword=van+gogh  
 > Finds objects connected to van Gogh, with the closest matches first.  
 
-On the object resource, `keyword` searches titles, artist names, description, classification, culture, period, century, worktype, medium terms, support terms, technique, provenance, creditline, medium, commentary, label text, object number, contextual text, exhibition titles, marks, places, and gallery names.
+On the object resource, `keyword` searches titles, artist names, description, classification, culture, period, century, worktype, medium terms, support terms, technique, provenance, creditline, medium, commentary, label text, object number, contextual text, exhibition titles, marks, places, gallery names, and group names.
 
-On the image resource it searches description and caption. On the exhibition and publication resources it searches titles, description, and the names of people connected to the exhibition or publication.
+On the image resource it searches description, caption, and the AI-generated descriptions. 
 
-Keyword search tolerates small misspellings, so `keyword=Monett` still finds Monet and `keyword=Winthorp` still finds Winthrop.
+On the exhibition and publication resources it searches titles, description, and the names of people connected to the exhibition or publication.
+
+On audio and video resources it searches descriptions.
+
+On the object resource, keyword search tolerates small misspellings, so `keyword=Monett` still finds Monet and `keyword=Winthorp` still finds Winthrop. The image, exhibition, publication, audio, and video resources match terms exactly.
 
 #### Requiring some or all of the terms
 
@@ -32,7 +36,7 @@ By default every term you supply must match. Set `match=any` to find records mat
 > https://api.harvardartmuseums.org/object?keyword=paintings+flowers+Japanese&match=any  
 > Finds objects matching any one of the three terms. Returns a much larger result set.  
 
-`match` is available on the object and image resources only. It accepts `all` (the default) or `any`.
+`match` is available on the object, image, exhibition, publication, video, and audio resources. It accepts `all` (the default) or `any`.
 
 #### Advanced keyword syntax
 
@@ -46,7 +50,7 @@ If your search string contains any of the operators below, `keyword` switches to
 | `~` | Fuzzy or proximity match | `"oil canvas"~3` |
 | `AND` `OR` `NOT` | Boolean operators, written in capitals | `Monet OR Renoir` |
 | `-` | Exclude a term | `porcelain -Chinese` |
-| `FIELD:VALUE` | Restrict a term to one field | `exhibitions.title:"van gogh"` |
+| `FIELD:VALUE` | Restrict a term to one field. A colon alone does not switch on precise mode, so pair it with another operator — the example below uses quotes | `exhibitions.title:"van gogh"` |
 
 > https://api.harvardartmuseums.org/object?keyword=porcelain+NOT+Chinese  
 > Finds objects matching porcelain but excludes those matching Chinese.  
@@ -99,6 +103,8 @@ All of the usual filters still apply in hybrid mode, so you can narrow a hybrid 
 
 Add `highlight=1` to any request to find out *why* a record matched. Each record gains a `_highlight` block naming the fields that matched and showing the matched text wrapped in `<em>` tags.
 
+Highlighting is an expensive parameter. Your queries will run slower with it. So use it sparingly.
+
 > https://api.harvardartmuseums.org/object?keyword=shipwreck&highlight=1  
 > Returns matching objects along with the text that matched.  
 
@@ -117,6 +123,7 @@ Add `highlight=1` to any request to find out *why* a record matched. Each record
 
 * `keyword` and `q` are alternatives to each other. If you supply both, `keyword` is used and `q` is ignored.
 * Use `q` when you know the field you want and `keyword` when you do not.
+* A `q` with no field named searches every text field in the index, so what it covers shifts when the underlying data changes shape. `keyword` searches a fixed, curated list and is the stable choice.
 * Searching and filtering are independent. Any search parameter can be combined with any filter parameter.
 * URL encode your search strings. Spaces become `+` or `%20`, and `&` becomes `%26`.
 * Quote a phrase to keep its words together. `keyword="still life"` is far narrower than `keyword=still+life`.

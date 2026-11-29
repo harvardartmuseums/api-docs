@@ -19,7 +19,7 @@ Include one or more of the following parameters to filter the items.
 | fields | comma separated list of data fields you want in the output |
 | aggregation |  see [Elasticsearch aggregations](https://www.elastic.co/docs/explore-analyze/query-filter/aggregations) |
 | id | pipe separated list of record IDs |
-| object | OBJECT ID or pipe separated list of OBJECT IDs |
+| object | OBJECT ID or pipe separated list of OBJECT IDs; a non-numeric value returns a 400 rather than being ignored |
 | type | "edits", "pageviews", "uniquepageviews", "moves", "conservation", "studycenterviews", or "any" |
 
 Several types of activities are available via this endpoint. They are described in the `activitytype` field. 

@@ -22,6 +22,7 @@ Include one or more of the following parameters to filter the items.
 | id | pipe separated list of record IDs |
 | hasimage | 0 or 1 |
 | keyword | a keyword search string; this parameter searches publication titles, description, and people names related to the creation of the publication |
+| match | "all" or "any"; controls how many keyword terms must match; default is "all" |
 | person | PERSON ID or pipe separated list of PERSON IDs or PERSON NAME or "any" or "none" |
 | group | GROUP ID or pipe separated list of GROUP IDs or GROUP NAME or "any" or "none" |
 | isinshop | 1 to return only publications for sale in the museums shop; any other value has no effect |

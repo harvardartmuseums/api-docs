@@ -42,7 +42,7 @@ Include one or more of the following parameters to filter the items.
 | fields | comma separated list of data fields you want in the output |
 | aggregation |  see [Elasticsearch aggregations](https://www.elastic.co/docs/explore-analyze/query-filter/aggregations) |
 | id | pipe separated list of record IDs |
-| image | [IMAGE ID](image.md) or pipe separated list of IMAGE IDs |
+| image | [IMAGE ID](image.md) or pipe separated list of IMAGE IDs; a non-numeric value returns a 400 rather than being ignored |
 | type | ANNOTATION TYPE or pipe separated list of types, i.e. tag, text, description, category, face |
 | feature | FEATURE or pipe separated list of features, i.e. full for the whole image or region for part of it |
 | source | SOURCE NAME or pipe separated list of source names, i.e. Imagga, Google Vision, Clarifai, Anthropic |

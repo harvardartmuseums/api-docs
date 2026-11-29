@@ -35,8 +35,6 @@ All data is in [JSON](http://json.org) format. Here is a typical response:
         "totalrecords": 224111,
         "pages": 22412,
         "page": 1,
-        "next": "",
-        "prev": "",
         "responsetime": "5 ms"
     },
     "records": [
@@ -56,7 +54,7 @@ Requests that return large numbers of records will be spread across multiple pag
 https://api.harvardartmuseums.org/object?size=5&page=42
 ```
 
-The `next` and `prev` fields in the info block provide a handy shortcut for paging forward and backward through records. They will contain a fully formed URL to the next and previous pages of records. Send a new request to the value in the `next` field to move forward. Check for the existance of the `next` and `prev` fields to determine if you are at the beginning or end of your results.
+The `next` and `prev` fields in the info block provide a handy shortcut for paging forward and backward through records. They contain a fully formed URL to the next and previous pages, carrying your `apikey` and every other parameter you supplied. Send a new request to the value in the `next` field to move forward. The fields are only present when there is a page to go to, so check for them to determine whether you are at the beginning or end of your results.
 
 As an alternative to `page`, you can set an explicit offset with the `from` parameter (i.e. `&from=40` to begin at the forty-first record). If both are supplied and `page` is a number, `page` wins.
 
@@ -114,11 +112,34 @@ If you are following a whole resource rather than a fixed set, ask for what chan
 https://api.harvardartmuseums.org/object?q=lastupdate:[2026-11-01 TO *]&sort=lastupdate
 ```
 
-A record is only republished when its fingerprint changes, so the two fields move together. `lastupdate` is empty until a record changes for the first time. Fingerprints are computed on our side and cannot be recreated from the data you receive. The [sync section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/sync.md) covers both fields in full, including what happens when the data is rebuilt.
+`md5` covers the record's own core fields; `lastupdate` moves for any change at all, including one to an attached list such as its images or people. So the two do not always move together, and `lastupdate` is the one that catches everything. `lastupdate` is empty until a record changes for the first time. Fingerprints are computed on our side and cannot be recreated from the data you receive. The [sync section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/sync.md) covers both fields in full, including what happens when the data is rebuilt.
 
 ## Errors
 
-Requests that contain a bad, invalid, or missing API key will return a `401 Unauthorized` error. Remember every request requires the `apikey` parameter with a valid key. See the very top of this document for [more information about keys](https://github.com/harvardartmuseums/api-docs#access-to-the-api). Requests for resources other than those listed in the [resources section below](https://github.com/harvardartmuseums/api-docs#resources-that-are-available) will return a `404 Not Found` error.  
+Requests that contain a bad, invalid, or missing API key will return a `401 Unauthorized` error. Remember every request requires the `apikey` parameter with a valid key. See the very top of this document for [more information about keys](https://github.com/harvardartmuseums/api-docs#access-to-the-api). Requests for resources other than those listed in the [resources section below](https://github.com/harvardartmuseums/api-docs#resources-that-are-available) will return a `404 Not Found` error.
+
+A request the API can read but cannot carry out returns `400 Bad Request` with a message saying what was wrong:
+
+```json
+{
+    "error": "Unrecognized usedby prefix 'object'. The only supported prefix is 'group', as in usedby=group:2040129."
+}
+```
+
+That covers a filter given a value it cannot use, an unrecognized `usedby` prefix, and an `aggregation` parameter that is not valid JSON.
+
+Errors that happen further down, once the request has reached the search engine, are reported differently. These arrive with a `200` status and an error body carrying the status the request deserved:
+
+```json
+{
+    "error": "No mapping found for [nosuchfield] in order to sort on",
+    "status": 400
+}
+```
+
+You will see this shape for malformed `q` syntax, a leading wildcard in `keyword`, and sorting on a field that does not exist. A record you asked for by ID that does not exist returns `{"error": "Not found", "status": 404}`, and one your key is not permitted to see returns `{"error": "Not Authorized"}`.
+
+**Check for an `error` key on any response, whatever the status.** The `status` field is not on every error body — the `400`s above do not carry it, because their HTTP status is already correct — so treat it as extra information rather than the thing to branch on.
 
 ## Images
 

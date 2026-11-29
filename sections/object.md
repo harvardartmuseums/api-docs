@@ -39,7 +39,7 @@ Include one or more of the following parameters to filter the items.
 | image | IMAGE ID or pipe separated list of IMAGE IDs or RENDITION NUMBER or "any" or "none" |
 | gallery | GALLERY NUMBER or pipe separated list of gallery numbers or "any" or "none" |
 | group | GROUP ID or pipe separated list of GROUP IDs or GROUP NAME or "any" or "none" |
-| keyword | a keyword search string; searches titles, artists, description, classification, culture, period, worktype, medium terms, support terms, technique, provenance, creditline, medium, commentary, label text, object number, contextual text, exhibition titles, marks, places, and gallery names |
+| keyword | a keyword search string; searches titles, artists, description, classification, culture, period, century, worktype, medium terms, support terms, technique, provenance, creditline, medium, commentary, label text, object number, contextual text, exhibition titles, marks, places, gallery names, and group names |
 | match | "all" or "any"; controls how many keyword terms must match; default is "all" (every term required); use "any" for exploratory natural language queries where matching at least one term is sufficient |
 | medium | MEDIUM ID or pipe separated list of MEDIUM IDs or MEDIUM NAME or pipe separated list of MEDIUM NAMES or "any" or "none" |
 | objectnumber | 1 or more terms |
@@ -87,7 +87,7 @@ Named views return a predefined subset of fields, useful for reducing response s
 
 #### Facets
 
-Facets are a prepackaged form of aggregation. Where the `aggregation` parameter asks you to write Elasticsearch syntax, the `facets` parameter takes a plain list of names and returns counts already matched up to the filter parameter you would use to drill down.
+Facets are shortcuts to aggregations. The `aggregation` parameter requires you to write Elasticsearch syntax. The `facets` parameter takes a plain list of names and returns counts already matched up to the filter parameter you would use to drill down.
 
 Add `facets=all` to get every facet, or name the ones you want.
 
@@ -146,15 +146,55 @@ Facets appear as a block of data in the response alongside `records`.
 | count | the number of records in the current result set with that value |
 | active | true when this value is one you are already filtering on |
 | id | the ID for the value, when the facet has one; use it in place of the name when drilling down |
+| path | the hierarchy above this value, backslash separated (i.e. `"North America\\United States\\"`). Only on facets drawn from a hierarchical vocabulary — place, medium, and support — and only when the value is not at the top of one |
 | missing | the number of records in the result set with no value for this field |
-| other | the number of records in values beyond those returned; raise `facet_size` to see more of them |
+| other | the sum of the counts of the values beyond those returned; raise `facet_size` to see more of them. A record is counted once per value it has, so for a facet drawn from a list this can exceed the number of records |
 
 By default each facet returns its ten most common values. Use `facet_size` to ask for more, up to 100.
 
-Two things to know when you filter on the same attribute you are faceting on:
+A facet drawn from a hierarchy carries `path` on any value that sits below the top of it:
 
-* `active` is matched against the value name, so it is only set when you filtered by name. Filtering by ID leaves every bucket `false`.
-* For facets drawn from a list of values on a record — grouping, worktype, culture, century, medium, support, place, topic, and gallery — the `id` returned alongside each value is unreliable in that situation. Filter by name, or read the IDs from an unfiltered request.
+```json
+"facets": {
+    "place": {
+        "values": [
+            {
+                "value": "North America",
+                "count": 48407,
+                "active": false,
+                "id": 2028212
+            },
+            {
+                "value": "United States",
+                "count": 48180,
+                "active": false,
+                "id": 2028213,
+                "path": "North America\\"
+            },
+            {
+                "value": "Europe",
+                "count": 23139,
+                "active": false,
+                "id": 2028188
+            }
+        ],
+        "missing": 168851,
+        "other": 209277
+    }
+}
+```
+
+#### Drilling down
+
+The `id` is the dependable way to turn a facet value back into a filter. It is exact on every facet that has one, with two exceptions: on **worktype** and **topic** the id may belong to a broader term than the value it sits beside, so filter by value on those two.
+
+Two hierarchy nodes can carry the same name — there is a Europe under the top level and another under Ancient & Byzantine World — and each gets its own bucket, with its own `id` and `path`. That means:
+
+* filtering by `id` returns exactly the records the bucket counted
+* filtering by the value returns **both**, so the total exceeds either bucket
+* this affects 72 place names and one support name; no other facet has it
+
+One more thing to know when you filter on the same attribute you are faceting on: `active` is matched against the value name, so it is only set when you filtered by name. Filtering by ID leaves every bucket `false`.
 
 > https://api.harvardartmuseums.org/object?facets=classification,culture,century  
 > Returns objects along with counts by classification, culture, and century.  
@@ -359,10 +399,10 @@ An object may have zero or more colors. The color of each pixel is read and then
 This field contains a free text expression of the object’s date of creation. It is most often used for display purposes. We use BC and BCE ([Common Era notation](https://en.wikipedia.org/wiki/Common_Era)) to qualify dates.  
 
 **datebegin** describes the year in which the creation of the object began  
-This field is used to record the earliest year expressed in the dated field. Most often it is used for searching. The value is always a four digit integer. 
+This field is used to record the earliest year expressed in the dated field. Most often it is used for searching. The value is a whole number, negative for years BCE. 
 
 **dateend** describes the year in which the creation of the object ended  
-This field is used to record the latest year expressed in the dated field. Most often it is used for searching. The value is always a four digit integer. 
+This field is used to record the latest year expressed in the dated field. Most often it is used for searching. The value is a whole number, negative for years BCE. 
 
 **imagepermissionlevel** describes the level of image copyright permissions for a record  
 0 – ok to display images at any size  

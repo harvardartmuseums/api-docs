@@ -4,14 +4,21 @@ Every record carries two fields that exist to answer one question: has this chan
 
 | Field | Description |
 | :--------- | :----- |
-| md5 | A fingerprint of the record. A different value means the underlying data changed. |
+| md5 | A fingerprint of the record. A different value means the underlying core data changed. |
 | lastupdate | When the record was last republished. Empty until the record changes for the first time. |
 
 Both fields are included in every response by default, so you do not have to ask for them. Every endpoint carries `lastupdate`. Every endpoint except [annotation](https://github.com/harvardartmuseums/api-docs/blob/master/sections/annotation.md) and [activity](https://github.com/harvardartmuseums/api-docs/blob/master/sections/activity.md) also carries `md5`.
 
-A record is only republished when its fingerprint changes, so the two fields always move together. `md5` tells you *whether* something changed; `lastupdate` tells you *when*.
+`md5` tells you *whether* the core record itself changed; `lastupdate` tells you *when* anything about it changed. They are not the same question, and they do not always move together.
 
-Which one you reach for depends on what you are tracking. If you care about a particular set of records, compare their fingerprints. If you want to follow everything happening across a resource, watch `lastupdate`.
+**The fingerprint covers the record's own fields, not the lists attached to it.** A record's images, people, exhibitions, colors, and other attached lists are tracked separately. When one of those changes — a new image, a changed attribution, a new exhibition link — the record is republished and `lastupdate` moves, but `md5` stays exactly as it was.
+
+So the two serve different purposes:
+
+* **`lastupdate` catches everything.** It is the only field that moves for a change to an attached list.
+* **A changed `md5` tells you the core fields moved**, which is a narrower and more precise signal — but only against a fingerprint you stored earlier.
+
+In practice, follow `lastupdate`: it is the only signal that catches every change. Store the fingerprint alongside it, and when `lastupdate` moves while the fingerprint has not, you know the change was to an attached list rather than to the core record — so you can refetch just that part. Tracking fingerprints *instead of* `lastupdate` will silently miss a newly attached image.
 
 ## Watching records you already have
 
@@ -25,25 +32,38 @@ The `id` parameter takes a pipe separated list, so you can check an entire set i
 ```json
 "records": [
     {
-        "objectid": 230942,
-        "md5": "518d90713e13f6d819b44a7801daa487"
-    },
-    {
+        "id": 55320,
         "objectid": 55320,
-        "md5": "3f5802f2f79347d59439e8c510895dee"
+        "imagepermissionlevel": 0,
+        "accesslevel": 1,
+        "md5": "da0627f88c4c815fe6dde1340577bb60"
     },
     {
+        "id": 230942,
+        "objectid": 230942,
+        "imagepermissionlevel": 0,
+        "accesslevel": 1,
+        "md5": "5556025d8b444c12216ee29544d722cb"
+    },
+    {
+        "id": 299843,
         "objectid": 299843,
-        "md5": "4eb5a1584d9cd69524ada49c063cf2ed"
+        "imagepermissionlevel": 0,
+        "accesslevel": 1,
+        "md5": "76cbac37e63abf73971d96fbcb5a2d11"
     }
 ]
 ```
+
+`id`, `imagepermissionlevel`, and `accesslevel` come back whether or not you ask for them. Every `fields` request carries those three, because the API needs them to decide what it is allowed to hand you.
 
 Any fingerprint that differs from your stored copy marks a record worth refetching in full. Everything else you can leave alone.
 
 Set `size` to at least the number of identifiers you send, and keep each batch within a single page of results. Records are not returned in the order you list them, so match them up by identifier rather than by position.
 
-This approach does not depend on `lastupdate` at all, which makes it the more dependable of the two. It keeps working across a rebuild of the data, and it tells you about a record you care about even when a great many other records changed at the same time.
+This approach keeps working across a rebuild of the data, and it tells you about a record you care about even when a great many other records changed at the same time.
+
+It has one blind spot, and it is worth knowing before you rely on it: a fingerprint only covers the record's own fields. If an object gains an image, or a person's role on it changes, the fingerprint will not move. Check `lastupdate` alongside it if attached lists matter to you.
 
 ## Watching a whole resource
 
@@ -79,7 +99,9 @@ A full sweep of the object endpoint is about 2,500 requests at 100 records per p
 
 **A record can change without looking any different.** The fingerprint covers source data that may never reach the API, or that your API key is not permitted to see. You will occasionally refetch a record and find it identical to the copy you already had. That is expected.
 
-**Fingerprints are not stable forever.** They describe the shape of the source record as well as its content, so when we add, remove, or restructure a field, every fingerprint in that dataset changes even though nothing about the artwork did. The same is true after the data is rebuilt from scratch. When that happens, a great many records will look changed at once, and `lastupdate` may be empty across the board or set to the same moment for everything.
+**A record can look different without the fingerprint moving.** Besides the attached lists described above, `rank` is deliberately left out of the fingerprint: it is a position across the whole collection, so it shifts for a great many records whenever any one of them moves, and including it would mark almost everything as changed every day.
+
+**Fingerprints are not stable forever.** They describe the shape of the core source record as well as its content, so when we add, remove, or restructure a field, every fingerprint in that dataset changes even though nothing about the artwork did. The same is true after the data is rebuilt from scratch. When that happens, a great many records will look changed at once, and `lastupdate` may be empty across the board or set to the same moment for everything.
 
 Treat a sudden collection-wide change as a signal to re-baseline rather than as thousands of real edits. If you are unsure, [ask us](https://github.com/harvardartmuseums/api-docs/issues).
 

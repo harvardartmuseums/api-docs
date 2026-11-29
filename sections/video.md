@@ -20,6 +20,8 @@ Include one or more of the following parameters to filter the items.
 | fields | comma separated list of data fields you want in the output |
 | aggregation |  see [Elasticsearch aggregations](https://www.elastic.co/docs/explore-analyze/query-filter/aggregations) |
 | id | pipe separated list of record IDs |
+| keyword | a keyword search string; searches video descriptions |
+| match | "all" or "any"; controls how many keyword terms must match; default is "all" |
 
 #### Examples
 
