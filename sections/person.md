@@ -188,6 +188,9 @@ Some fields contain numeric values that have special meaning and can help connec
 
 **wikipedia_id** contains the identifier for the matching entry in [Wikipedia](http://www.wikipedia.org/)
 
+**url** is the person's page on the museums website. Every person has one    
+
+
 #### Examples
 
 > https://api.harvardartmuseums.org/person/29481  

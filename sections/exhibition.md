@@ -138,6 +138,10 @@ Include one or more of the following parameters to filter the items.
 
 **exhibitionid** describes the numeric unique identifier for a record    
 
+**url** is the exhibition's page on the museums website. Every exhibition has one    
+
+**htmldescription** and **textiledescription** carry the same text as **description**, marked up as HTML and as [Textile](https://textile-lang.com/) respectively. Use **description** for plain text. They are present on roughly 275 of the 5,200 exhibitions, so expect them to be missing more often than not    
+
 #### Examples
 
 > https://api.harvardartmuseums.org/exhibition/4236  

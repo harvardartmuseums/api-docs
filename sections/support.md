@@ -82,6 +82,8 @@ Include one or more of the following parameters to filter the items.
 
 `GET /support/SUPPORT_ID` will get the full record of the specified support.
 
+**pathforward** is the hierarchy above this support, from the broadest level down, backslash separated and ending in a backslash — `"paper\\photographic paper\\"` on *Ilford Galerie Glossy*. It is empty for a support at the top of the hierarchy. The same value appears as `path` on a facet, where it tells you which of several same-named values you are looking at — see [searching](search.md)
+
 #### Examples
 
 > https://api.harvardartmuseums.org/support/2035314   

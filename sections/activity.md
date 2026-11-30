@@ -47,52 +47,67 @@ Several types of activities are available via this endpoint. They are described 
 {
     "info": {
         "totalrecordsperquery": 5,
-        "totalrecords": 2387,
-        "pages": 478,
+        "totalrecords": 3716,
+        "pages": 744,
         "page": 1,
         "next": "https://api.harvardartmuseums.org/activity?object=6772&size=5&page=2",
-        "responsetime": "4 ms"
+        "responsetime": "18 ms"
     },
     "records": [
         {
-            "id": 1263375660,
+            "id": "20130314000677203",
+            "activityid": "20130314000677203",
             "objectid": 6772,
-            "date": "2023-03-02",
-            "activitytype": "pageviews",
-            "activitycount": 3,
-            "lastupdate": "2023-03-09T14:41:31-0500"
-        },
-        {
-            "id": 105307199,
-            "objectid": 6772,
-            "date": "2023-03-06",
+            "date": "2013-03-14",
+            "changedate": "2013-03-25T12:02:25-04:00",
             "activitytype": "uniquepageviews",
-            "activitycount": 2,
-            "lastupdate": "2023-03-09T14:41:35-0500"
-        },
-        {
-            "id": 105306334,
-            "objectid": 6772,
-            "date": "2023-03-02",
-            "activitytype": "uniquepageviews",
-            "activitycount": 3,
-            "lastupdate": "2023-03-09T14:42:03-0500"
-        },
-        {
-            "id": 1263374795,
-            "objectid": 6772,
-            "date": "2023-03-06",
-            "activitytype": "pageviews",
-            "activitycount": 2,
-            "lastupdate": "2023-03-09T14:42:14-0500"
-        },
-        {
-            "id": 1483504890,
-            "objectid": 6772,
-            "date": "2022-12-13",
-            "activitytype": "pageviews",
             "activitycount": 1,
-            "lastupdate": "2022-12-14T12:16:04-0500"
+            "accesslevel": 1,
+            "lastupdate": null
+        },
+        {
+            "id": "20100429000677203",
+            "activityid": "20100429000677203",
+            "objectid": 6772,
+            "date": "2010-04-29",
+            "changedate": "2013-03-06T14:48:57-05:00",
+            "activitytype": "uniquepageviews",
+            "activitycount": 1,
+            "accesslevel": 1,
+            "lastupdate": null
+        },
+        {
+            "id": "20121204000677203",
+            "activityid": "20121204000677203",
+            "objectid": 6772,
+            "date": "2012-12-04",
+            "changedate": "2013-03-06T14:48:57-05:00",
+            "activitytype": "uniquepageviews",
+            "activitycount": 1,
+            "accesslevel": 1,
+            "lastupdate": null
+        },
+        {
+            "id": "20090531000677202",
+            "activityid": "20090531000677202",
+            "objectid": 6772,
+            "date": "2009-05-31",
+            "changedate": "2013-03-06T14:48:57-05:00",
+            "activitytype": "pageviews",
+            "activitycount": 2,
+            "accesslevel": 1,
+            "lastupdate": null
+        },
+        {
+            "id": "20101125000677202",
+            "activityid": "20101125000677202",
+            "objectid": 6772,
+            "date": "2010-11-25",
+            "changedate": "2013-03-06T14:48:57-05:00",
+            "activitytype": "pageviews",
+            "activitycount": 2,
+            "accesslevel": 1,
+            "lastupdate": null
         }
     ]
 }
@@ -102,20 +117,37 @@ Several types of activities are available via this endpoint. They are described 
 
 `GET /activity/ACTIVITY_ID` will get the full record of the specified activity.
 
+
+| Field | Description |
+| :--------- | :----- |
+| id | The activity record's identifier, a string rather than a number. It encodes the date and the object, so it is stable across refreshes but is not a counter and should not be treated as one |
+| activityid | The same value as `id`, kept for callers that read it |
+| objectid | The [object](object.md) the activity belongs to |
+| date | The day the activity happened |
+| changedate | When the activity record itself was last changed on our side. This moves independently of `date`: a view recorded in 2010 can carry a `changedate` years later if the record was revised |
+| activitytype | One of the types described above |
+| activitycount | How many times it happened that day |
+| accesslevel | 1 for records anyone can see. Every activity record is currently public |
+| lastupdate | When the record was last republished. Often `null` here, because activities are refreshed as a whole rather than record by record — see [keeping data in sync](sync.md) |
+
+
 #### Examples
 
-> https://api.harvardartmuseums.org/activity/1483504890    
-> Returns the full record for activity with the ID number 1483504890.
+> https://api.harvardartmuseums.org/activity/20130314000677203    
+> Returns the full record for activity with the ID number 20130314000677203.
 
 #### Response
 
 ```json
-    {
-        "id": 1483504890,
-        "objectid": 6772,
-        "date": "2022-12-13",
-        "activitytype": "pageviews",
-        "activitycount": 1,
-        "lastupdate": "2022-12-14T12:16:04-0500"
-    }
+{
+    "id": "20130314000677203",
+    "activityid": "20130314000677203",
+    "objectid": 6772,
+    "date": "2013-03-14",
+    "changedate": "2013-03-25T12:02:25-04:00",
+    "activitytype": "uniquepageviews",
+    "activitycount": 1,
+    "accesslevel": 1,
+    "lastupdate": null
+}
 ```

@@ -97,6 +97,8 @@ Include one or more of the following parameters to filter the items.
 
 `GET /place/PLACE_ID` will get the full record of the specified place.
 
+**pathforward** is the hierarchy above this place, from the broadest level down, backslash separated and ending in a backslash — `"Africa\\Algeria\\"` on *Cherchell*. It is empty for a place at the top of the hierarchy. The same value appears as `path` on a facet, where it tells you which of several same-named values you are looking at — see [searching](search.md)
+
 **tgn_id** contains the ID of the equivalent record in the [Getty Thesaurus of Geographic Names](http://www.getty.edu/research/tools/vocabularies/tgn/)
 
 #### Examples

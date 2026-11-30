@@ -72,6 +72,7 @@ In addition to sorting by any field name, the following named sorts are availabl
 | lastupdate | Sort by when the record was last modified and republished | lastupdate |
 | accession | Sort by the year the object was acquired | accessionyear |
 | rank | Sort by the computed inactivity score (lower rank = less active) | rank |
+| objectnumber | Sort by object number, in the order the museum files them. Ties break on object ID. | sortnumber / objectid |
 
 #### Named views
 
@@ -372,6 +373,9 @@ To keep responses reasonably sized, the output from a get objects request contai
 
 In many cases the fields are pretty self-explanatory but in other cases they are a bit fuzzy. Sometimes you need to know the history of the institution and some of its inner workings in order to understand some of the data. This is because our data is often based on our particular cataloguing preferences and not necessarily universally accepted cataloguing standards for cultural objects. Here is a partial list of those fields with explanations.  
 
+**accessiondate** describes the full date the object was accessioned, when it is recorded  
+Present on roughly 163,000 of 294,000 records; `accessionyear` carries the year alone and is present more often
+
 **accessionmethod** describes how the work came to be part of the collection  
 The list of methods includes Gift, Purchase, Transfer, Bequest, and Commission. This information, along with additional details, is also found in an object's provenance and credit line.  
 
@@ -452,12 +456,26 @@ An object many have zero or more of these links. The field structure of seeAlso 
 `format` - is the [media type/MIME type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the resource (typically application/json)   
 `profile` - is the link to the service description for the resource  
 
+**sortnumber** is the collator the museum sorts object numbers by  
+Separators are replaced by hyphens and each segment is padded so that it orders correctly as text (`ARCH.2007.9.414.2` becomes `ARCH----2007----9--414---2`). It is a sort key, not an identifier — use `sort=objectnumber` rather than parsing it, and read `objectnumber` for display 
+
 **verificationlevel** describes the completeness and vetting status of information in a record  
 0 - Unchecked. Object information has not been verified for completeness and has not been vetted  
 1 - Poor. Object information is likely incomplete and has not been vetted  
 2 - Adequate. Object is adequately described but information may not be vetted  
 3 - Good. Object is well described and information is vetted  
 4 - Best. Object is extensively researched, well described and information is vetted
+
+
+#### Fields containing AI generated data
+
+| Field | Description |
+| :--------- | :----- |
+| summaries | Machine-generated descriptions of the work, each with the `method` that produced it, the `author` model, a `createdate`, and the `text`. Present on roughly 241,000 records |
+| discoveryhooks | Short machine-generated phrases describing the work, each tagged with a `type` of `concrete`, `interpretive`, or `mixed`. These are the text the matching signals of the same name in [get similar objects](#get-similar-objects) are computed from, so they show you why two objects were matched. Present on roughly 241,000 records |
+
+`summaries` and `discoveryhooks` are written by a language model from the images and the museum's own descriptive text. They are generated at scale and are not reviewed individually, so treat them as an aid to discovery rather than as curatorial statements.
+
 
 
 #### Examples
