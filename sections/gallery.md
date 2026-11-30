@@ -11,7 +11,9 @@ Include one or more of the following parameters to filter the items.
 | Parameter | Value |
 | :--------- | :----- |
 | apikey | YOUR API KEY ***required*** |
-| q | FIELD:VALUE (see [Elasticsearch Query String syntax](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-query-string-query) for more options) |
+| q | FIELD:VALUE (see [Elasticsearch Query String syntax](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-query-string-query) for more options). `name`, `displayname`, `theme` and `donorname` are analysed text, so `q=name:lobby` matches a word anywhere in the name; use `q=name.exact:"lower level lobby"` to match the whole value |
+| keyword | a keyword search string; searches gallery names, gallery numbers, themes, donor names, and label text |
+| match | "all" or "any"; controls how many keyword terms must match; default is "all" |
 | semantic | a natural language description of what you are looking for; see the [search section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/search.md) |
 | size | 0-9+ |
 | page | 0-9+ |
@@ -27,6 +29,12 @@ Include one or more of the following parameters to filter the items.
 
 > https://api.harvardartmuseums.org/gallery?floor=2  
 > Returns all records for galleries that are on floor (Level) 2 in the Harvard Art Museums building. 
+>   
+> https://api.harvardartmuseums.org/gallery?keyword=lobby  
+> Finds galleries with "lobby" in their name.  
+>   
+> https://api.harvardartmuseums.org/gallery?keyword=surrealism  
+> Finds galleries whose theme is Surrealism.  
 
 #### Response
 

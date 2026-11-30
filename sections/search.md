@@ -5,8 +5,8 @@ There are four ways to search the collections data.
 | Parameter | What it does | Available on |
 | :--------- | :----- | :----- |
 | q | A field-scoped query in [Elasticsearch query string syntax](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-query-string-query) | every resource |
-| keyword | A plain-language search run across many preselected fields at once | object, image, exhibition, publication, video, audio |
-| match | Controls how many `keyword` terms must match | object, image, exhibition, publication, video, audio |
+| keyword | A plain-language search run across many preselected fields at once | object, image, exhibition, publication, gallery, video, audio |
+| match | Controls how many `keyword` terms must match | object, image, exhibition, publication, gallery, video, audio |
 | semantic | A natural language search that finds records by meaning | object, image, exhibition, publication, gallery, video, audio |
 
 ## Keyword search
@@ -22,9 +22,11 @@ On the image resource it searches description, caption, and the AI-generated des
 
 On the exhibition and publication resources it searches titles, description, and the names of people connected to the exhibition or publication.
 
+On the gallery resource it searches gallery names, gallery numbers, themes, donor names, and label text. The display name is not searched: it is a composite that repeats the level, room number, donor name and gallery name, so searching it would match every gallery on words like "room" and "level". A gallery number reaches the same record through `gallerynumber`.
+
 On audio and video resources it searches descriptions.
 
-On the object resource, keyword search tolerates small misspellings, so `keyword=Monett` still finds Monet and `keyword=Winthorp` still finds Winthrop. The image, exhibition, publication, audio, and video resources match terms exactly.
+On the object resource, keyword search tolerates small misspellings, so `keyword=Monett` still finds Monet and `keyword=Winthorp` still finds Winthrop. The image, exhibition, publication, gallery, audio, and video resources match terms exactly.
 
 #### Requiring some or all of the terms
 
@@ -36,7 +38,7 @@ By default every term you supply must match. Set `match=any` to find records mat
 > https://api.harvardartmuseums.org/object?keyword=paintings+flowers+Japanese&match=any  
 > Finds objects matching any one of the three terms. Returns a much larger result set.  
 
-`match` is available on the object, image, exhibition, publication, video, and audio resources. It accepts `all` (the default) or `any`.
+`match` is available on the object, image, exhibition, publication, gallery, video, and audio resources. It accepts `all` (the default) or `any`.
 
 #### Advanced keyword syntax
 

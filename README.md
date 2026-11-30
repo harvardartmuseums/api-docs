@@ -86,7 +86,7 @@ Values containing spaces, ampersands, or other reserved characters must be URL e
 There are four ways to search, and they can be combined.
 
 * `q` takes a field-scoped query in [Elasticsearch query string syntax](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-query-string-query), i.e. `&q=totalpageviews:1`.
-* `keyword` takes a plain-language search string and runs it across many fields at once. It is available on the object, image, exhibition, and publication resources.
+* `keyword` takes a plain-language search string and runs it across many fields at once. It is available on the object, image, exhibition, publication, gallery, video, and audio resources.
 * `match` controls whether every `keyword` term must match (`all`, the default) or just one (`any`).
 * `semantic` takes a natural language description and finds records by meaning rather than by matching words.
 
