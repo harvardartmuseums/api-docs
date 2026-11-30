@@ -47,7 +47,7 @@ Include one or more of the following parameters to filter the items.
 | person | PERSON ID or pipe separated list of PERSON IDs or PERSON NAME or "any" or "none" |
 | place | PLACE ID or pipe separated list of PLACE IDs or PLACE NAME or "any" or "none" |
 | publication | PUBLICATION ID or pipe separated list of PUBLICATION IDs or PUBLICATION TITLE or "any" or "none" |
-| relatedto | OBJECT ID of another object, or "any" or "none"; finds objects curatorially related to the one you name. Only numeric IDs are honored — a name is ignored |
+| relatedto | OBJECT ID of another object, or "any" or "none"; finds objects curatorially related to the one you name. A single ID only, not a pipe separated list; any other value returns a 400 rather than being ignored |
 | role | ROLE NAME or pipe separated list of ROLE NAMES or "any" or "none" |
 | state | STATE DESCRIPTION or pipe separated list of STATE DESCRIPTIONS or "any" or "none" |
 | style | STYLE NAME or pipe separated list of STYLE NAMES or "any" or "none" |

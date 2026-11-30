@@ -116,19 +116,16 @@ https://api.harvardartmuseums.org/object?q=lastupdate:[2026-11-01 TO *]&sort=las
 
 ## Errors
 
-Requests that contain a bad, invalid, or missing API key will return a `401 Unauthorized` error. Remember every request requires the `apikey` parameter with a valid key. See the very top of this document for [more information about keys](https://github.com/harvardartmuseums/api-docs#access-to-the-api). Requests for resources other than those listed in the [resources section below](https://github.com/harvardartmuseums/api-docs#resources-that-are-available) will return a `404 Not Found` error.
-
-A request the API can read but cannot carry out returns `400 Bad Request` with a message saying what was wrong:
+Every error is returned as JSON carrying two fields: `error`, a message saying what went wrong, and `status`, the status the request deserved.
 
 ```json
 {
-    "error": "Unrecognized usedby prefix 'object'. The only supported prefix is 'group', as in usedby=group:2040129."
+    "error": "Unrecognized usedby prefix 'object'. The only supported prefix is 'group', as in usedby=group:2040129.",
+    "status": 400
 }
 ```
 
-That covers a filter given a value it cannot use, an unrecognized `usedby` prefix, and an `aggregation` parameter that is not valid JSON.
-
-Errors that happen further down, once the request has reached the search engine, are reported differently. These arrive with a `200` status and an error body carrying the status the request deserved:
+**Branch on `status`, not on the HTTP code.** The two usually agree, but not always: an error raised once the request has already reached the search engine arrives with an HTTP `200` and reports its real status in the body.
 
 ```json
 {
@@ -137,9 +134,16 @@ Errors that happen further down, once the request has reached the search engine,
 }
 ```
 
-You will see this shape for malformed `q` syntax, a leading wildcard in `keyword`, and sorting on a field that does not exist. A record you asked for by ID that does not exist returns `{"error": "Not found", "status": 404}`, and one your key is not permitted to see returns `{"error": "Not Authorized"}`.
+That shape covers malformed `q` syntax, a leading wildcard in `keyword`, and sorting on a field that does not exist.
 
-**Check for an `error` key on any response, whatever the status.** The `status` field is not on every error body — the `400`s above do not carry it, because their HTTP status is already correct — so treat it as extra information rather than the thing to branch on.
+| `status` | When you will see it |
+| :--- | :--- |
+| 400 | A filter given a value it cannot use, an unrecognized `usedby` prefix, an `aggregation` that is not valid JSON, or a query the search engine could not parse |
+| 401 | A missing or unrecognized `apikey`, or a key without permission for that resource. Every request needs an `apikey` — see [access to the API](https://github.com/harvardartmuseums/api-docs#access-to-the-api) |
+| 403 | A record your key is not permitted to see |
+| 404 | A record ID that does not exist, or a resource that is not in the [resources section](https://github.com/harvardartmuseums/api-docs#resources-that-are-available) |
+
+Error messages are meant to be read. They name the parameter at fault and, where there is a correct form, show it.
 
 ## Images
 
