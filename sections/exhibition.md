@@ -32,6 +32,8 @@ Include one or more of the following parameters to filter the items.
 | image | IMAGE ID or pipe separated list of IMAGE IDs or RENDITION NUMBER or "any" or "none" |
 | video | VIDEO ID or pipe separated list of VIDEO IDs or VIDEO DESCRIPTION or "any" or "none" |
 
+**AI-assisted.** The `semantic` parameter ranks with a model rather than by matching words, and the text it reads includes machine-written image descriptions. Use `keyword` or `q` to search without it. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+
 #### Examples
 
 > https://api.harvardartmuseums.org/exhibition?venue=HAM  

@@ -25,6 +25,8 @@ Include one or more of the following parameters to filter the items.
 | usedby | `group:GROUP ID`, i.e. the literal word `group` followed by a numeric [group](group.md) ID, as in `usedby=group:2040129`. `group` is the only supported prefix; any other prefix, a bare `group`, or a non-numeric ID returns a 400 |
 | floor | FLOOR NUMBER or pipe separated list of FLOOR NUMBERS; acceptable floor numbers are 0 through 5; a non-numeric value returns a 400 rather than being ignored |
 
+**AI-assisted.** The `semantic` parameter ranks with a model rather than by matching words. The label text it reads here is written by people. Use `keyword` or `q` to search without it. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+
 #### Examples
 
 > https://api.harvardartmuseums.org/gallery?floor=2  

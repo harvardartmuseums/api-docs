@@ -193,6 +193,14 @@ More technical documentation and use cases are described in the [IIIF section](h
 
 Slice and dice the data any way you like at our expense with the `aggregation` parameter. You can ask for aggregations on every resource. They are the best way to gather statistics and analyze the data. The aggregration parameter accepts the structure and syntax of [Elasticsearch aggregations](https://www.elastic.co/docs/reference/aggregations). Output from aggregations will appear as an additional block of data in the response. Learn more about analyizing the data via examples in the [analysis section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/analysis.md) of the API documentation.
 
+## AI
+
+Some of the data in this API is made by machines rather than by people. Machine processing produces most of the annotations, writes the summaries and discovery hooks attached to objects and the descriptions attached to images, and powers both semantic search and the similarity endpoints. None of it is reviewed record by record, it as an aid to discovery and not a curatorial statement.
+
+Where a record can report its own provenance it does, through fields like `source` and `model` on an annotation and `method` and `author` on a summary or description. If you would rather not use any of it, there is a documented alternative for every AI feature in the API.
+
+Read the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md) for the full details, including the services we use and how to work without them.
+
 ## Resources that are available
 
 Several primary museum resources are accessible in this API. They include the following:
@@ -222,11 +230,12 @@ Several primary museum resources are accessible in this API. They include the fo
 * [Annotation](https://github.com/harvardartmuseums/api-docs/blob/master/sections/annotation.md)
 * [Info](https://github.com/harvardartmuseums/api-docs/blob/master/sections/info.md)
 
-Four further sections describe topics that span every resource: 
+Five further sections describe topics that span every resource: 
 * [Search](https://github.com/harvardartmuseums/api-docs/blob/master/sections/search.md)
 * [Sync](https://github.com/harvardartmuseums/api-docs/blob/master/sections/sync.md)
 * [Analysis](https://github.com/harvardartmuseums/api-docs/blob/master/sections/analysis.md)
 * [IIIF](https://github.com/harvardartmuseums/api-docs/blob/master/sections/iiif.md)
+* [AI](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md)
 
 ## Learning the API
 
@@ -383,11 +392,12 @@ The two core pieces of software behind the API are [Node.js](https://nodejs.org/
 
 #### The data
 
-The bulk of the data derives from our internal collections management systems. Our primary system is The Museum System (TMS) by [Gallery Systems](http://www.gallerysystems.com/). We enhance the data in TMS by using third party services to aggregate statistics and run machine processing. These services include Google Analytics, Google Vision, Amazon Rekognition, Microsoft Cognitive Services, Clarifai, and Imagga.  
+The bulk of the data derives from our internal collections management systems. Our primary system is The Museum System (TMS) by [Gallery Systems](http://www.gallerysystems.com/). We enhance the data in TMS by aggregating statistics from third party (Fathom Analytics and Google Analytics) and by running machine processing over our images and text. The [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md) lists every service we use for the latter and says which parts of the data they produce.  
 
 We refresh the dataset every day around 6am.  
 
-Keep in mind that the data is not perfect. There are many gaps and a lot of ambiguity. The data is a direct manifestation of the knowledge produced by staff and affiliates of the museums. The majority of the data is produced by humans, thus subject to errors, opinion, and fuzziness. Consider it a living document and work in progress. Check back often.   
+Keep in mind that the data is not perfect. There are many gaps and a lot of ambiguity. The curatorial record — the titles, attributions, dates, provenance, and the rest of the structured description — is a direct manifestation of the knowledge produced by staff and affiliates of the museums, and is thus subject to errors, opinion, and fuzziness. Alongside it sits a large and growing body of machine-made data: most of the annotations, and the summaries, discovery hooks, and image descriptions. None of that is reviewed record by record. Consider the whole thing a living document and work in progress. Check back often. See the [Sync](https://github.com/harvardartmuseums/api-docs/blob/master/sections/sync.md) section on how to stay up to date.
+   
 
 ## Terms of use
 - If you make a request to this service you are deemed to have accepted the terms and conditions listed here.

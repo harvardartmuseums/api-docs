@@ -416,6 +416,8 @@ This field is used to record the latest year expressed in the dated field. Most 
 **images** describes the images of the object  
 An object may have zero or more images. As of March 2016, 91% of our objects have at least one image.  
 
+**AI-generated.** Some of the descriptive text carried here is written by a model rather than by a person. The full [image](https://github.com/harvardartmuseums/api-docs/blob/master/sections/image.md) record carries a `descriptions` array whose `method` and `author` tell you which is which. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).  
+
 `alttext` - is a short description of the most relevant, prominent features or general characteristics of the image  
 `baseimageurl` describes the primary internet address for the image delivered via a [IIIF image delivery service](https://github.com/harvardartmuseums/api-docs#iiif)    
 `copyright` - is the copyright for the image  
@@ -474,7 +476,9 @@ Separators are replaced by hyphens and each segment is padded so that it orders 
 | summaries | Machine-generated descriptions of the work, each with the `method` that produced it, the `author` model, a `createdate`, and the `text`. Present on roughly 241,000 records |
 | discoveryhooks | Short machine-generated phrases describing the work, each tagged with a `type` of `concrete`, `interpretive`, or `mixed`. These are the text the matching signals of the same name in [get similar objects](#get-similar-objects) are computed from, so they show you why two objects were matched. Present on roughly 241,000 records |
 
-`summaries` and `discoveryhooks` are written by a language model from the images and the museum's own descriptive text. They are generated at scale and are not reviewed individually, so treat them as an aid to discovery rather than as curatorial statements.
+**AI-generated.** `summaries` and `discoveryhooks` are written by a language model from the images and the museum's own descriptive text. They are generated at scale and are not reviewed individually. They are an aid to discovery, not a curatorial statement. Each entry in `summaries` records the `method` that produced it and the `author` model, so read those rather than assuming which model wrote a given summary. Each entry in `discoveryhooks` records the `method` and `model` that produced it and the `sourceannotationids` it was derived from, so read those rather than assuming which model wrote a given summary. Both `summaries` and `discoveryhooks` include `createdate` indicating when the text was generated. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+
+To leave both fields out of a response, name the fields you want with `fields`, or use `view=minimal`, `view=core`, or `view=stats`, none of which include them.
 
 
 
@@ -1107,7 +1111,7 @@ SECTION can be the name of any top-level field in an object record. The sections
 
 `GET /object/OBJECT_ID/similar` will get objects that resemble the specified object.
 
-Similarity is computed from the descriptive text attached to each object rather than from the structured fields, so the results are not simply other works by the same artist or in the same classification.
+**AI-assisted.** Similarity is computed from the descriptive text attached to each object rather than from the structured fields, so the results are not simply other works by the same artist or in the same classification. All four signals are model-derived: `concrete`, `interpretive`, and `mixed` are computed from the machine-written `discoveryhooks`, and `visual` from descriptions of what each work depicts. For relatedness asserted by people instead, use the `relatedto` parameter on `GET /object`. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
 
 Four signals are returned, each as its own array. An object that lacks the source text for a signal returns an empty array for it.
 

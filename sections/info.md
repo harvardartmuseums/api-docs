@@ -25,6 +25,8 @@ Each entry in the `endpoints` array describes one endpoint.
 | relationships | other endpoints this one links to, naming the field that carries the link and the parameter to filter the other endpoint with |
 | similar | the similarity endpoint and its signals, if the endpoint has one; otherwise an empty array |
 
+The manifest is also the machine-readable way to find the API's AI features. An endpoint with `semantic` in its `filters` array accepts semantic search, and one with a non-empty `similar` block has a similarity endpoint. Both are described in the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+
 The manifest is maintained by hand, so treat it as a guide rather than a contract. If you find it disagreeing with the rest of this documentation, [tell us](https://github.com/harvardartmuseums/api-docs/issues).
 
 #### Examples

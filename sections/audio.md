@@ -23,6 +23,8 @@ Include one or more of the following parameters to filter the items.
 | keyword | a keyword search string; searches audio descriptions |
 | match | "all" or "any"; controls how many keyword terms must match; default is "all" |
 
+**AI-assisted.** The `semantic` parameter ranks with a model rather than by matching words. The descriptions it reads here are written by people. Use `keyword` or `q` to search without it. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+
 #### Examples
 
 > https://api.harvardartmuseums.org/audio   

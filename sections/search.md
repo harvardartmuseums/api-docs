@@ -18,7 +18,7 @@ The `keyword` parameter is the simplest way to search. Hand it a word or a phras
 
 On the object resource, `keyword` searches titles, artist names, description, classification, culture, period, century, worktype, medium terms, support terms, technique, provenance, creditline, medium, commentary, label text, object number, contextual text, exhibition titles, marks, places, gallery names, and group names.
 
-On the image resource it searches description, caption, and the AI-generated descriptions. 
+On the image resource it searches description, caption, and the entries in `descriptions`, some of which are written by a model rather than by a person. Keyword search on images is therefore not AI-free. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md). 
 
 On the exhibition and publication resources it searches titles, description, and the names of people connected to the exhibition or publication.
 
@@ -67,6 +67,8 @@ Two things to know about this mode:
 
 ## Semantic search
 
+**AI-assisted.** Semantic search matches and ranks with a model rather than by word matching, and on some resources the text it reads is itself machine-written. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+
 The `semantic` parameter searches by meaning rather than by matching words, so you can describe what you are looking for in ordinary language and find records that never use your words.
 
 > https://api.harvardartmuseums.org/object?semantic=a+quiet+domestic+scene+with+afternoon+light  
@@ -84,6 +86,8 @@ Semantic search reads the prose attached to a record. What that means differs by
 | video | description |
 | audio | description |
 
+Some of that text is machine-written. On the object resource, summaries and discovery hooks are written by a language model, and the image descriptions read on the object, exhibition, and publication resources may be. The commentary, label text, contextual text, and technical details are written by people. If you want to keep model-written text out of your search entirely, use `keyword` or `q` instead.
+
 On any other resource the `semantic` parameter is ignored and the request runs as though you had not supplied it.
 
 ## Hybrid search
@@ -94,6 +98,8 @@ Supplying `semantic` together with `keyword` or `q` runs both searches and fuses
 > Blends a keyword search for landscape with a semantic search for the scene described.  
 
 All of the usual filters still apply in hybrid mode, so you can narrow a hybrid search by century, classification, culture, and anything else.
+
+**Part of a hybrid ranking is model-derived**, even though your keyword query is not. Drop the `semantic` parameter to get a purely lexical result set.
 
 #### Current limitations
 
