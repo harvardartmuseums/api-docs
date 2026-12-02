@@ -64,9 +64,8 @@ Every value except `Manual` means the annotation came from machine processing. T
 **confidence** on an annotation is the service's reported confidence, from 0 to 1  
 A value of -1 means the service did not provide one. It is the service grading its own work, so treat it as a hint rather than as a measurement. It cannot be measured or compared across services.
 
-**method** and **author** on an entry in `summaries` or `descriptions` record how that text was produced and which model produced it  
-
-**method** and **model** on an entry in `discoveryhooks` record how that text was produced and which model produced it  
+**method** and **author** on an entry in `summaries` or `descriptions` record how that text was produced and who produced it, a person or a model  
+`discoveryhooks` are always machine-written, so they carry **model** in place of **author**.
 
 **raw** on an annotation is the unparsed response from the service  
 
@@ -95,7 +94,7 @@ Everything in this table works today.
 
 Two things to know before you rely on that table.
 
-**On the image resource, `keyword` is not AI-free.** It searches the machine-written descriptions along with the human ones. If you need a lexical search over human text alone, use `q` scoped to the field you want.
+**On the image resource, `keyword` is not AI-free.** It searches the machine-written descriptions along with the human ones, and nearly every image has a machine-written description, so this is the common case rather than an edge case. If you need a lexical search over human text alone, use `q` scoped to the field you want.
 
 **`GET /image/IMAGE_ID/similar` always returns all three signals.** There is no parameter for asking for a subset, so read `perceptual` and `color` and ignore `semantic`.
 

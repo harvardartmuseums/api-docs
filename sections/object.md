@@ -416,7 +416,7 @@ This field is used to record the latest year expressed in the dated field. Most 
 **images** describes the images of the object  
 An object may have zero or more images. As of March 2016, 91% of our objects have at least one image.  
 
-**AI-generated.** Some of the descriptive text carried here is written by a model rather than by a person. The full [image](https://github.com/harvardartmuseums/api-docs/blob/master/sections/image.md) record carries a `descriptions` array whose `method` and `author` tell you which is which. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).  
+The descriptive text carried here is written by people. The machine-written descriptions of an image are held in a `descriptions` array on the full [image](https://github.com/harvardartmuseums/api-docs/blob/master/sections/image.md) record, which is not part of this block, so fetch the image record if you want them. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).  
 
 `alttext` - is a short description of the most relevant, prominent features or general characteristics of the image  
 `baseimageurl` describes the primary internet address for the image delivered via a [IIIF image delivery service](https://github.com/harvardartmuseums/api-docs#iiif)    
@@ -473,12 +473,65 @@ Separators are replaced by hyphens and each segment is padded so that it orders 
 
 | Field | Description |
 | :--------- | :----- |
-| summaries | Machine-generated descriptions of the work, each with the `method` that produced it, the `author` model, a `createdate`, a `type`, and the `text`. Present on roughly 241,000 records |
-| discoveryhooks | Short machine-generated phrases describing the work, each with the `method` that produced it, the `model`, a `createdate`, the `text`, and tagged with a `type` of `concrete`, `interpretive`, or `mixed`. These are the text the matching signals of the same name in [get similar objects](#get-similar-objects) are computed from, so they show you why two objects were matched. Present on roughly 241,000 records |
+| summaries | Machine-generated descriptions of the work, each with the `method` that produced it, the `author` that wrote it, a `createdate`, a `type`, and the `text`. Present on roughly 241,000 records |
+| discoveryhooks | Short machine-generated phrases describing the work, each with the `method` that produced it, the `model`, a `createdate`, the `text`, the `sourceannotationids` it was derived from, the `promptversion` that produced it, and tagged with a `type` of `concrete`, `interpretive`, or `mixed`. These are the text the matching signals of the same name in [get similar objects](#get-similar-objects) are computed from, so they show you why two objects were matched. Present on roughly 241,000 records |
 
-**AI-generated.** `summaries` and `discoveryhooks` are written by a language model from the images and the museum's own descriptive text. They are generated at scale and are not reviewed individually. They are an aid to discovery, not a curatorial statement. Each entry in `summaries` records the `method` that produced it and the `author` model, so read those rather than assuming which model wrote a given summary. Each entry in `discoveryhooks` records the `method` and `model` that produced it and the `sourceannotationids` it was derived from. Both `summaries` and `discoveryhooks` include `createdate` indicating when the text was generated. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+**AI-generated.** `summaries` and `discoveryhooks` are written by a language model from the images and the museum's own descriptive text. They are generated in large automated batches and are not reviewed individually. They are an aid to discovery, not a curatorial statement. Each entry in `summaries` records the `method` that produced it and the `author` that wrote it, which may be a person or a model, so read those rather than assuming how a given summary was made. Each entry in `discoveryhooks` records the `method` and `model` that produced it and the `sourceannotationids` it was derived from. Both `summaries` and `discoveryhooks` include `createdate` indicating when the text was generated. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
 
 To leave both fields out of a response, name the fields you want with `fields`, or use `view=minimal`, `view=core`, or `view=stats`, none of which include them.
+
+Here are both fields on van Gogh's "Self-Portrait Dedicated to Paul Gauguin". The summary text is abridged; the real value runs to a full paragraph.
+
+```json
+"summaries": [
+    {
+        "method": "ai-synthesis",
+        "author": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "createdate": "2026-09-28T09:27:56-04:00",
+        "text": "This is a self-portrait painting by Vincent van Gogh, executed in 1888 during his time in Arles, France, and dedicated to fellow artist Paul Gauguin...",
+        "type": "visual"
+    }
+],
+"discoveryhooks": [
+    {
+        "method": "ai-generated-discovery",
+        "sourceannotationids": [
+            115371456
+        ],
+        "createdate": "2026-10-25T18:17:14+00:00",
+        "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "text": "paint laid so thick it rises from the canvas",
+        "type": "concrete",
+        "promptversion": "2-batched-2"
+    },
+    {
+        "method": "ai-generated-discovery",
+        "sourceannotationids": [
+            87006369,
+            115533106
+        ],
+        "createdate": "2026-10-25T18:17:14+00:00",
+        "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "text": "a gaze that holds you still and unsettled",
+        "type": "interpretive",
+        "promptversion": "2-batched-2"
+    },
+    {
+        "method": "ai-generated-discovery",
+        "sourceannotationids": [
+            85737132,
+            120349767
+        ],
+        "createdate": "2026-10-25T18:17:14+00:00",
+        "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "text": "turquoise swirling around a face that won't look away",
+        "type": "mixed",
+        "promptversion": "2-batched-2"
+    }
+]
+```
+
+The `sourceannotationids` on each hook point at the [annotation](https://github.com/harvardartmuseums/api-docs/blob/master/sections/annotation.md) records it was derived from, so you can trace a hook back to the machine observations behind it.
 
 
 
