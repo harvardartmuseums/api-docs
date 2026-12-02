@@ -408,6 +408,21 @@ This field is used to record the earliest year expressed in the dated field. Mos
 **dateend** describes the year in which the creation of the object ended  
 This field is used to record the latest year expressed in the dated field. Most often it is used for searching. The value is a whole number, negative for years BCE. 
 
+**details** describes information that only applies to certain kinds of objects  
+Each block within details is present only on the objects it is relevant to, so most records carry a subset of them or none at all.
+
+`coins` - is the information specific to a coin  
+&nbsp;&nbsp;`denomination` - is the name of the unit of currency (e.g. stater, tetradrachm)  
+&nbsp;&nbsp;`metal` - is the metal the coin was struck in, usually abbreviated (AE for bronze, AR for silver, AV for gold)  
+&nbsp;&nbsp;`dieaxis` - is the rotational relationship between the obverse and reverse designs, expressed in hours, as on a clock face (e.g. 1 to 12)  
+&nbsp;&nbsp;`obverseinscription` - is the text on the front of the coin  
+&nbsp;&nbsp;`reverseinscription` - is the text on the back of the coin  
+&nbsp;&nbsp;`dateonobject` - is the date as it appears physically on the coin  
+
+The weight of a coin is recorded in the **dimensions** field rather than in this block.
+
+`technical` - is an array of notes from technical and conservation study of the object, each with the `text` of the note, a `type` naming the kind of analysis (such as Chemical Composition or Technical Observations), and a `formattedtext` version carrying the original markup  
+
 **imagepermissionlevel** describes the level of image copyright permissions for a record  
 0 – ok to display images at any size  
 1 – images have restrictions; display at a maximum pixel dimension of 256px  
@@ -439,6 +454,32 @@ The descriptive text carried here is written by people. The machine-written desc
 
 Objects have lending restrictions for many different reasons. Sometimes restrictions are part of the terms of a bequests and gifts. Other times lending is restricted because an object is too fragile to move. These are just a few examples.  
 
+**marks** describes the marks and inscriptions found on the object  
+This field is present only on the records that have them, and **markscount** reports how many there are. Marks are recorded on the object itself and on things attached to it, such as the back of a frame, so an entry may describe the housing rather than the work.
+
+`text` - is the mark itself, usually preceded by where it appears on the object and how it was made  
+`type` - is the kind of mark, such as inscription, label, or watermark  
+
+```json
+"marks": [
+    {
+        "text": "graphite, upper left, upside down: Sisson 3746",
+        "type": "inscription"
+    },
+    {
+        "text": "back of frame, printed, typed, inscribed: ARTIST Marsden Hartley / TITLE Tree 1927 / MEDIUM Drawing / PRICE 400",
+        "type": "label"
+    },
+    {
+        "text": "cut off at left edge near top: Importe D'Angleterre",
+        "type": "watermark"
+    }
+]
+```
+
+**medium** describes the materials used in the making of the object  
+This is a free text field, written for display. It covers both the medium and the support in a single expression, so there is no separate support field on the record. The museum indexes the two as separate controlled vocabularies, which you can browse through the [medium](https://github.com/harvardartmuseums/api-docs/blob/master/sections/medium.md) and [support](https://github.com/harvardartmuseums/api-docs/blob/master/sections/support.md) endpoints and filter objects by with the `medium` and `support` parameters.
+
 **objectid** describes the numeric unique identifier for a record  
 
 **objectnumber** describes the unique identifier for a record  
@@ -461,12 +502,70 @@ An object many have zero or more of these links. The field structure of seeAlso 
 **sortnumber** is the collator the museum sorts object numbers by  
 Separators are replaced by hyphens and each segment is padded so that it orders correctly as text (`ARCH.2007.9.414.2` becomes `ARCH----2007----9--414---2`). It is a sort key, not an identifier — use `sort=objectnumber` rather than parsing it, and read `objectnumber` for display 
 
-**verificationlevel** describes the completeness and vetting status of information in a record  
-0 - Unchecked. Object information has not been verified for completeness and has not been vetted  
-1 - Poor. Object information is likely incomplete and has not been vetted  
-2 - Adequate. Object is adequately described but information may not be vetted  
-3 - Good. Object is well described and information is vetted  
-4 - Best. Object is extensively researched, well described and information is vetted
+**verificationlevel** describes how much cataloguing work a person has completed on a record  
+The level is a measure of human effort, not an automated quality score. It records how far a curatorial department has carried a record through cataloguing, which tells you how much of the record has been reviewed by a person and how far the information can be trusted.
+
+| Level | `verificationleveldescription` | What the level means |
+| :---- | :----------------------------- | :------------------- |
+| 0 | Unchecked. Object information has not been verified for completeness and has not been vetted | The record has probably not been reviewed. It may be accurate, but it requires departmental review before the information is used for any purpose. Records that have never been assigned a level also appear here. |
+| 1 | Poor. Object information is likely incomplete and has not been vetted | The information may be accurate but cannot be relied on, and it is not complete. It is not appropriate for use beyond general accounting of objects. |
+| 2 | Adequate. Object is adequately described but information may not be vetted | The record is not ready for publication, but the data is sufficient to go online. The record may be missing dimensions. |
+| 3 | Good. Object is well described and information is vetted | The appropriate curatorial department has reviewed the record to the level required for publication in print or on the web. |
+| 4 | Best. Object is extensively researched, well described and information is vetted | The record has been filled in as much as possible based on current research, and is accurate and complete to the best of the curatorial department's knowledge. More may be added as it becomes available. The record carries provenance, marks and inscriptions, and art authorities information, and is linked to the bibliography and exhibition records that are known. |
+
+The [fields a record must have to reach each level](#fields-required-at-each-verification-level) are listed below.
+
+A low level does not mean the object is unimportant or that the data is wrong. It means a person has not yet done the work, and records move up as departments catalogue them. The level also says nothing about the [AI generated fields](#fields-containing-ai-generated-data), which are produced in automated batches regardless of how far the human cataloguing has progressed.
+
+Filter on the number with `verificationlevel`, including a pipe separated list such as `verificationlevel=3|4` to limit results to records a curatorial department has reviewed.
+
+
+#### Fields required at each verification level
+
+The museum catalogues against a checklist of required fields, and that checklist is what a record is measured against when a level is assigned. A ✓ means the field has to be filled in for a record to reach that level. Level 0 has no requirements.
+
+Some rows are arrays rather than scalars because the information lives in another part of the collections system — people, places, publications, exhibitions, and images are each catalogued separately — and reaches the API through a related array.
+
+| API field | 1 | 2 | 3 | 4 | Checklist row |
+| :--------- | :-: | :-: | :-: | :-: | :----- |
+| `century` | | ✓ | ✓ | ✓ | Century |
+| `classification` and `worktypes` | ✓ | ✓ | ✓ | ✓ | Classification + Work Type |
+| `createdate` | ✓ | | | | Date Entered |
+| `creditline` | ✓ | ✓ | ✓ | ✓ | Credit Line |
+| `culture` | ✓ | ✓ | ✓ | ✓ | Culture |
+| `dated` | | ✓ | ✓ | ✓ | Date |
+| `department` | ✓ | ✓ | ✓ | ✓ | Department |
+| `details.coins.dieaxis` | | | ✓ | ✓ | Orientation (coins) |
+| `dimensions` | ✓ | ✓ | ✓ | ✓ | Dimensions (when possible) |
+| `dimensions` | | | ✓ | ✓ | Weight (coins) |
+| `edition` | | | ✓ | ✓ | Edition |
+| `exhibitions` | | | | ✓ | Exhibitions |
+| `images` | ✓ | ✓ | ✓ | ✓ | Media (photograph) |
+| `marks` | | | | ✓ | Marks |
+| `medium` | ✓ | ✓ | ✓ | ✓ | Media & Support |
+| `people[].birthplace` and `people[].deathplace` | | | ✓ | ✓ | Artist B + D places |
+| `people[].culture` | | ✓ | ✓ | ✓ | Artist Culture |
+| `people[].displaydate` | | ✓ | ✓ | ✓ | Artist Dates |
+| `people[].displayname` | ✓ | ✓ | ✓ | ✓ | Artist |
+| `people[].role` | ✓ | ✓ | ✓ | ✓ | Artist Role |
+| `period` | | | ✓ | ✓ | Period |
+| `places` | | | ✓ | ✓ | Geographical location |
+| `provenance` | | | | ✓ | Provenance |
+| `publications` | | | | ✓ | Bibliography |
+| `standardreferencenumber` | | ✓ if available | ✓ | ✓ | Standard Reference Number |
+| `state` | | ✓ if available | ✓ | ✓ | State |
+| `technique` | | | ✓ | ✓ | Technique |
+| `title` | ✓ | ✓ | ✓ | ✓ | Title |
+| `titles` | | | ✓ | ✓ | Series/Book Title |
+| `verificationlevel` | ✓ | ✓ | ✓ | ✓ | Verification Level |
+
+`dimensions` appears twice because a coin's weight is recorded there rather than in `details.coins`, which makes it a requirement at level 3 on top of the dimensions every object needs from level 1.
+
+The checklist also calls for information that the API does not return, including who entered the record, who verified it and when, and scholar and authority notes. A record at level 4 is therefore more thoroughly catalogued than what you can retrieve.
+
+`marks` is returned as an array on the records that have them, and `markscount` gives the number. `publications` and `exhibitions` cover the bibliography and exhibition history known when the record was catalogued, not everything that exists.
+
+Level 4 is open ended. The checklist does not close the list of fields for the top level, so a level 4 record keeps growing as research continues. A person assigns every level, the lower ones included; none of them are set programmatically.
 
 
 #### Fields containing AI generated data
