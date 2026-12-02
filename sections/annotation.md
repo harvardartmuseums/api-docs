@@ -4,7 +4,7 @@ Contains information on the annotations in the Harvard Art Museums collections.
 
 Each annotation indicates an area of interest in an image in our dataset. An area can be a small portion of an image or it can be the entire image. Small regions typically contain a persons face or words. Annotations on the full image are typically tags (e.g. cat, watermelon, rock) and descriptions (e.g. a cow standing in a field).
 
-**AI-generated.** Annotations come from a number of different sources. Some of the annotations are created by humans. Most of the data is a result of machine processing our images with external services, which we use to perform face detection, text detection, tagging, categorization, captioning, and to write visual descriptions of variying lengthand complexity. We do not use custom training sets with these services. We feed in our images and data as-is. We then process, store, and serve whatever comes out.  
+**AI-generated.** Annotations come from a number of different sources. Some of the annotations are created by humans. Most of the data is a result of machine processing our images with external services, which we use to perform face detection, text detection, tagging, categorization, captioning, and to write visual descriptions of varying length and complexity. We do not use custom training sets with these services. We feed in our images and data as-is. We then process, store, and serve whatever comes out.  
 
 The [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md) names every service we use and explains why we publish the output of all of them side by side. Every annotation reports its own provenance in `source` and `model`, and `source=Manual` returns only the annotations made by people.  
 

@@ -2,7 +2,7 @@
 
 Parts of this API are made by machines. This section says which parts, what made them, how to tell machine-made data apart from the rest, and how to work without it if you would rather not use it.
 
-Five features involve AI.
+Six features involve AI.
 
 | Feature | What the model does | Where it appears |
 | :--------- | :----- | :----- |
@@ -46,7 +46,7 @@ This is the list for the whole API. We change services and models as they come a
 
 | Resource | What is machine-made | How to tell |
 | :--------- | :----- | :----- |
-| [object](object.md) | `summaries` and `discoveryhooks`; the `semantic` parameter; all four signals of `GET /object/OBJECT_ID/similar` | `method` and `author` on each summary |
+| [object](object.md) | `summaries` and `discoveryhooks`; the `semantic` parameter; all four signals of `GET /object/OBJECT_ID/similar` | `method` and `author` on each summary, `method` and `model` on each discoveryhook |
 | [image](image.md) | entries in `descriptions`; the `semantic` parameter; the `semantic` signal of `GET /image/IMAGE_ID/similar` | `method` and `author` on each description |
 | [annotation](annotation.md) | most of the resource | `source` and `model` on every record |
 | [exhibition](exhibition.md), [publication](publication.md) | the `semantic` parameter, which reads AI-written image descriptions along with the human text | nothing in the record; the ranking is what is affected |
@@ -65,6 +65,8 @@ Every value except `Manual` means the annotation came from machine processing. T
 A value of -1 means the service did not provide one. It is the service grading its own work, so treat it as a hint rather than as a measurement. It cannot be measured or compared across services.
 
 **method** and **author** on an entry in `summaries` or `descriptions` record how that text was produced and which model produced it  
+
+**method** and **model** on an entry in `discoveryhooks` record how that text was produced and which model produced it  
 
 **raw** on an annotation is the unparsed response from the service  
 
