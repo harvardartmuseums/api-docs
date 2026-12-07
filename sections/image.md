@@ -158,6 +158,23 @@ An image may have zero or more colors. The color of each pixel is read and then 
 `css3` - is the closest match to the colors listed in the [CSS3 color module specification](https://www.w3.org/TR/css3-color/)  
 `hue` - is the color value mapped to the name of a hue (Red, Orange, Yellow, Green, Blue, Violet, Brown, Grey, Black, White)  
 
+**embedding** describes the image as a vector produced by an image embedding model  
+**AI-generated.** Where `colors` is read from the pixels by ordinary code, this is a model's reading of the whole picture, and it is what the `visual` signal of [get similar images](#get-similar-images) compares. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).  
+
+`service` - is the name of the service that produced the vector  
+`model` - is the vendor's identifier for the specific model, the same form of value that `model` on an [annotation](https://github.com/harvardartmuseums/api-docs/blob/master/sections/annotation.md) holds  
+
+```json
+"embedding": {
+    "service": "cohere-embed-v4",
+    "model": "global.cohere.embed-v4:0"
+}
+```
+
+The vector itself is not returned. It is 1,024 numbers and would be larger than the rest of the record put together, so what a record carries is the account of what produced it. To use the vector, call [get similar images](#get-similar-images), which compares it for you.
+
+The field is present only on images that have been through image embedding. So an absent `embedding` does not mean the image cannot be embedded, only that it has not been yet.
+
 
 #### Examples
 
@@ -191,15 +208,20 @@ An image may have zero or more colors. The color of each pixel is read and then 
 
 `GET /image/IMAGE_ID/similar` will get images that resemble the specified image.
 
-Three signals are returned, each as its own array. An image that lacks the source data for a signal returns an empty array for it.
+Four signals are returned, each as its own array. An image that lacks the source data for a signal returns an empty array for it.
 
 | Signal | Description |
 | :--------- | :----- |
+| visual | Images that look alike, compared image to image |
 | semantic | Images whose descriptions convey similar content |
-| perceptual | Images that look alike, compared pixel to pixel |
+| perceptual | Images that are near-copies, compared pixel to pixel |
 | color | Images with a similar distribution of color |
 
-**AI-assisted, but only in part.** The `semantic` signal is model-derived and reads descriptions that are themselves often machine-written. `perceptual` and `color` are computed from the pixels with no model involved. All three signals are always returned, so if you want nothing model-derived, read `perceptual` and `color` and ignore `semantic`. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+`visual` and `perceptual` both compare the picture, but not in the same way. `perceptual` is a hash, so it finds near-copies: crops, rotations, alternate renditions of the same photograph. `visual` compares a learned embedding, so it finds images that depict similar things even when no two pixels match. Two different paintings of a seated figure score far apart on `perceptual` and close on `visual`.
+
+`visual` is only returned for images that have been through image embedding. An empty `visual` array does not mean no similar images exist.
+
+**AI-assisted, but only in part.** `semantic` is model-derived and reads descriptions that are themselves often machine-written. `visual` is model-derived too: it compares vectors produced by an image embedding model. `perceptual` and `color` are computed from the pixels with no model involved. All four signals are always returned, so if you want nothing model-derived, read `perceptual` and `color` and ignore `semantic` and `visual`. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
 
 Include one or more of the following parameters.
 

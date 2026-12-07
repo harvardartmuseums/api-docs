@@ -30,6 +30,7 @@ We are paying customers of these services. We do not have partnerships with them
 - [Anthropic Claude on AWS Bedrock](https://aws.amazon.com/bedrock/claude/)
 - [OpenAI on Azure](https://azure.microsoft.com/en-us/products/ai-services/openai-service)
 - [Clarifai](https://clarifai.com/)
+- [Cohere on AWS Bedrock](https://aws.amazon.com/bedrock/cohere/)
 - [Google Gemini](https://cloud.google.com/ai/gemini/)
 - [Google Vision](https://cloud.google.com/vision/)
 - [Imagga](https://imagga.com/)
@@ -46,8 +47,8 @@ This is the list for the whole API. We change services and models as they come a
 
 | Resource | What is machine-made | How to tell |
 | :--------- | :----- | :----- |
-| [object](object.md) | `summaries` and `discoveryhooks`; the `semantic` parameter; all four signals of `GET /object/OBJECT_ID/similar` | `method` and `author` on each summary, `method` and `model` on each discoveryhook |
-| [image](image.md) | entries in `descriptions`; the `semantic` parameter; the `semantic` signal of `GET /image/IMAGE_ID/similar` | `method` and `author` on each description |
+| [object](object.md) | `summaries` and `discoveryhooks`; the `semantic` parameter; all five signals of `GET /object/OBJECT_ID/similar` | `method` and `author` on each summary, `method` and `model` on each discoveryhook, `service` and `model` on `embeddings.image` |
+| [image](image.md) | entries in `descriptions`; the `semantic` parameter; the `visual` and `semantic` signals of `GET /image/IMAGE_ID/similar` | `method` and `author` on each description, `service` and `model` on `embedding` |
 | [annotation](annotation.md) | most of the resource | `source` and `model` on every record |
 | [exhibition](exhibition.md), [publication](publication.md) | the `semantic` parameter, which reads AI-written image descriptions along with the human text | nothing in the record; the ranking is what is affected |
 | [gallery](gallery.md), [video](video.md), [audio](audio.md) | the `semantic` parameter, which reads human-written text | nothing in the record; the ranking is what is affected |
@@ -79,7 +80,7 @@ Everything in this table works today.
 | :--------- | :----- |
 | the `semantic` parameter | `keyword`, or `q` for a field-scoped query, or `exact_title` for an exact lookup |
 | `GET /object/OBJECT_ID/similar` | `relatedto`, which finds objects curatorially related to the one you name |
-| the `semantic` signal of `GET /image/IMAGE_ID/similar` | the `perceptual` and `color` signals, which compare images pixel by pixel with no model involved |
+| the `visual` and `semantic` signals of `GET /image/IMAGE_ID/similar` | the `perceptual` and `color` signals, which compare images pixel by pixel with no model involved |
 | machine-made annotations | `source=Manual` |
 | `summaries` and `discoveryhooks` | a `fields` list that leaves them out, or `view=minimal`, `view=core`, or `view=stats`, none of which include them |
 
@@ -96,7 +97,7 @@ Two things to know before you rely on that table.
 
 **On the image resource, `keyword` is not AI-free.** It searches the machine-written descriptions along with the human ones, and nearly every image has a machine-written description, so this is the common case rather than an edge case. If you need a lexical search over human text alone, use `q` scoped to the field you want.
 
-**`GET /image/IMAGE_ID/similar` always returns all three signals.** There is no parameter for asking for a subset, so read `perceptual` and `color` and ignore `semantic`.
+**`GET /image/IMAGE_ID/similar` always returns all four signals.** There is no parameter for asking for a subset, so read `perceptual` and `color` and ignore `visual` and `semantic`.
 
 #### Things to know
 

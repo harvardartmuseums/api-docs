@@ -574,12 +574,13 @@ Level 4 is open ended. The checklist does not close the list of fields for the t
 | :--------- | :----- |
 | summaries | Machine-generated descriptions of the work, each with the `method` that produced it, the `author` that wrote it, a `createdate`, a `type`, and the `text`. Present on roughly 241,000 records |
 | discoveryhooks | Short machine-generated phrases describing the work, each with the `method` that produced it, the `model`, a `createdate`, the `text`, the `sourceannotationids` it was derived from, the `promptversion` that produced it, and tagged with a `type` of `concrete`, `interpretive`, or `mixed`. These are the text the matching signals of the same name in [get similar objects](#get-similar-objects) are computed from, so they show you why two objects were matched. Present on roughly 241,000 records |
+| embeddings | Vector readings of the work by an image embedding model, keyed by what each one is a reading of. `embeddings.image` is the work's primary image, and is what the `visual` signal in [get similar objects](#get-similar-objects) is computed from. Each carries the `service` and `model` that produced it |
 
 **AI-generated.** `summaries` and `discoveryhooks` are written by a language model from the images and the museum's own descriptive text. They are generated in large automated batches and are not reviewed individually. They are an aid to discovery, not a curatorial statement. Each entry in `summaries` records the `method` that produced it and the `author` that wrote it, which may be a person or a model, so read those rather than assuming how a given summary was made. Each entry in `discoveryhooks` records the `method` and `model` that produced it and the `sourceannotationids` it was derived from. Both `summaries` and `discoveryhooks` include `createdate` indicating when the text was generated. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
 
-To leave both fields out of a response, name the fields you want with `fields`, or use `view=minimal`, `view=core`, or `view=stats`, none of which include them.
+To leave these fields out of a response, name the fields you want with `fields`, or use `view=minimal`, `view=core`, or `view=stats`, none of which include them.
 
-Here are both fields on van Gogh's "Self-Portrait Dedicated to Paul Gauguin". The summary text is abridged; the real value runs to a full paragraph.
+Here are `summaries` and `discoveryhooks` on van Gogh's "Self-Portrait Dedicated to Paul Gauguin". The summary text is abridged; the real value runs to a full paragraph.
 
 ```json
 "summaries": [
@@ -631,6 +632,23 @@ Here are both fields on van Gogh's "Self-Portrait Dedicated to Paul Gauguin". Th
 ```
 
 The `sourceannotationids` on each hook point at the [annotation](https://github.com/harvardartmuseums/api-docs/blob/master/sections/annotation.md) records it was derived from, so you can trace a hook back to the machine observations behind it.
+
+`embeddings` is the one field here that is not text. A model reads the picture and returns a vector, and two works whose vectors sit close together look alike. The key names what was read: `image` is the object's primary image, the same rule the object's `colors` follow. Other keys may join it, which is why the vectors are keyed rather than sitting at the root.
+
+```json
+"embeddings": {
+    "image": {
+        "service": "cohere-embed-v4",
+        "model": "global.cohere.embed-v4:0"
+    }
+}
+```
+
+`service` is the name of the service that produced the vector and `model` is the vendor's identifier for the specific model, the same form of value `model` on a discovery hook holds. The vector itself is not returned, because it is 1,024 numbers; to use it, call [get similar objects](#get-similar-objects), which compares it for you. The same field appears on [image](https://github.com/harvardartmuseums/api-docs/blob/master/sections/image.md) records as `embedding`, singular and unkeyed, since an image has only itself to read.
+
+The field is present only on objects whose primary image has been through image embedding. An absent `embeddings` does not mean the object cannot be embedded, only that it has not been yet.
+
+Nothing here is reviewed either. A close match is a model's reading of two pictures, not a claim by the museum that the two works belong together.
 
 
 
@@ -1263,16 +1281,21 @@ SECTION can be the name of any top-level field in an object record. The sections
 
 `GET /object/OBJECT_ID/similar` will get objects that resemble the specified object.
 
-**AI-assisted.** Similarity is computed from the descriptive text attached to each object rather than from the structured fields, so the results are not simply other works by the same artist or in the same classification. All four signals are model-derived: `concrete`, `interpretive`, and `mixed` are computed from the machine-written `discoveryhooks`, and `visual` from descriptions of what each work depicts. For relatedness asserted by people instead, use the `relatedto` parameter on `GET /object`. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
+**AI-assisted.** Similarity is computed from what has been derived about each object rather than from the structured fields, so the results are not simply other works by the same artist or in the same classification. All five signals are model-derived: `concrete`, `interpretive`, and `mixed` are computed from the machine-written `discoveryhooks`, `semantic` from a description of what each work depicts, and `visual` from the object's primary image itself. For relatedness asserted by people instead, use the `relatedto` parameter on `GET /object`. See the [AI section](https://github.com/harvardartmuseums/api-docs/blob/master/sections/ai.md).
 
-Four signals are returned, each as its own array. An object that lacks the source text for a signal returns an empty array for it.
+Five signals are returned, each as its own array. An object that lacks the source data for a signal returns an empty array for it.
 
 | Signal | Description |
 | :--------- | :----- |
-| visual | Objects that look alike, based on descriptions of what each work depicts |
+| visual | Objects that look alike, compared image to image |
+| semantic | Objects whose descriptions convey similar content |
 | concrete | Objects sharing concrete subject matter, such as the things and places shown |
 | interpretive | Objects sharing themes, mood, or ideas |
 | mixed | A blend of the concrete and interpretive signals |
+
+`semantic` and `visual` answer different questions and will disagree. `semantic` reads a written description of the work, so it finds objects described in similar terms. `visual` compares the object's primary image directly, so it finds objects that resemble it whether or not anyone has written about them alike. The signal names mean the same thing on [get similar images](https://github.com/harvardartmuseums/api-docs/blob/master/sections/image.md#get-similar-images).
+
+`visual` is only returned for objects that have a primary image which has been through image embedding. An empty `visual` array does not mean no similar objects exist.
 
 Include one or more of the following parameters.
 
