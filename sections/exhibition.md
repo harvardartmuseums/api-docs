@@ -19,11 +19,15 @@ Include one or more of the following parameters to filter the items.
 | sortorder | asc or desc |
 | fields | comma separated list of data fields you want in the output |
 | aggregation |  see [Elasticsearch aggregations](https://www.elastic.co/docs/explore-analyze/query-filter/aggregations) |
+| facets | "all" or a comma separated list of facet names |
+| facet_size | 0-9+; the number of values returned per facet; default is 10, maximum is 100 |
 | id | pipe separated list of record IDs |
 | hasimage | 0 or 1 |
 | keyword | a keyword search string; this parameter searches exhibition titles, description, and people names related to the creation of the exhibition |
 | match | "all" or "any"; controls how many keyword terms must match; default is "all" |
 | venue | “HAM” or "any" or "none" or VENUE ID or pipe separated list of VENUE IDs or VENUE FULLNAME |
+| gallery | GALLERY NUMBER or pipe separated list of gallery numbers or "any" or "none" |
+| floor | FLOOR NUMBER or pipe separated list of floor numbers or "any" or "none" |
 | person | PERSON ID or pipe separated list of PERSON IDs or PERSON NAME or "any" or "none" |
 | status | “current”, “past”, “upcoming” |
 | exact_title | EXACT URL ENCODED TITLE |
@@ -38,6 +42,18 @@ Include one or more of the following parameters to filter the items.
 
 > https://api.harvardartmuseums.org/exhibition?venue=HAM  
 > Returns all records for exhibitions that take place at a Harvard Art Museums venue. 
+
+> https://api.harvardartmuseums.org/exhibition?gallery=3610  
+> Returns all records for exhibitions that were held in gallery 3610.
+
+> https://api.harvardartmuseums.org/exhibition?gallery=3610&status=past  
+> Returns the exhibitions in gallery 3610 that have already closed.
+
+> https://api.harvardartmuseums.org/exhibition?floor=3  
+> Returns all records for exhibitions that were held in a gallery on level 3.
+
+> https://api.harvardartmuseums.org/exhibition?sort=venues.galleries.gallerynumber&sortorder=asc  
+> Returns the records ordered by gallery number.
 
 #### Response
 
@@ -131,6 +147,85 @@ Include one or more of the following parameters to filter the items.
     ]
 }
 ```
+
+#### Galleries
+
+An exhibition held at a Harvard Art Museums venue may record the galleries it occupied. They appear on the venue, as `venues[].galleries`:
+
+```json
+"venues": [
+    {
+        "venueid": 55780,
+        "ishamvenue": 1,
+        "begindate": "2026-10-23",
+        "enddate": "2027-01-10",
+        "galleries": [
+            {
+                "gallerynumber": "1120",
+                "galleryid": "1120",
+                "floor": "1",
+                "name": "Modern and Contemporary Art",
+                "displayname": "Level 1, Room 1120, Arthur and Toni Rembe Rock Galleries, Modern and Contemporary Art",
+                "donorname": "Arthur and Toni Rembe Rock Galleries"
+            }
+        ]
+    }
+]
+```
+
+Use `gallery` to search them. `gallery=3610` returns the exhibitions held in that gallery, `gallery=3610|1120` returns the exhibitions in either, `gallery=any` returns every exhibition with a gallery recorded, and `gallery=none` returns the rest.
+
+`floor` reads the same records: `floor=3` returns the exhibitions held in a gallery on level 3, `floor=1|3` returns either, and `any` and `none` behave as they do for `gallery`. Because a floor is only known where a gallery is, `floor=any` and `gallery=any` return the same records.
+
+A floor has to be a number. `floor=abc` is answered with a 400 rather than an empty result set, as it is on the [gallery endpoint](https://github.com/harvardartmuseums/api-docs/blob/master/sections/gallery.md). `gallery` differs on purpose: a gallery number is text, so an unrecognised one is a valid search that happens to match nothing.
+
+Gallery numbers are recorded only for Harvard Art Museums venues, so `gallery` already implies `venue=HAM`; adding both changes nothing. Combining `gallery` with `venue` or `status` describes a single venue, so `gallery=3610&status=current` means that one venue is both open now and includes gallery 3610.
+
+Most exhibitions carry no gallery. The museums began recording them with the current building's numbering, so the parameter is most useful for recent and current exhibitions. Use the [gallery endpoint](https://github.com/harvardartmuseums/api-docs/blob/master/sections/gallery.md) for details about a gallery itself.
+
+#### Facets
+
+Facets are shortcuts to aggregations. The `aggregation` parameter requires you to write Elasticsearch syntax. The `facets` parameter takes a plain list of names and returns counts already matched up to the filter parameter you would use to drill down.
+
+| Facet name | Counts by | Drill down with |
+| :--------- | :---------- | :-------------- |
+| gallery | gallery number | gallery |
+| floor | the floor the gallery is on | floor |
+
+> https://api.harvardartmuseums.org/exhibition?facets=gallery
+
+```json
+"facets": {
+    "gallery": {
+        "values": [
+            {"value": "3610", "count": 38, "active": false},
+            {"value": "3600", "count": 30, "active": false},
+            {"value": "3500", "count": 25, "active": false},
+            {"value": "3620", "count": 12, "active": false},
+            {"value": "5000", "count": 12, "active": false},
+            {"value": "1120", "count": 3, "active": false},
+            {"value": "1510", "count": 2, "active": false},
+            {"value": "2570", "count": 2, "active": false},
+            {"value": "1600", "count": 1, "active": false},
+            {"value": "1610", "count": 1, "active": false}
+        ],
+        "missing": 5095,
+        "other": 1
+    }
+}
+```
+
+| Field | Description |
+| :--------- | :----- |
+| value | the gallery number being counted |
+| count | the number of records in the current result set with that value |
+| active | true when this value is one you are already filtering on |
+| missing | the number of records in the result set with no gallery recorded |
+| other | the sum of the counts of the values beyond those returned; raise `facet_size` to see more of them. An exhibition that occupied several galleries is counted once per gallery, so the counts can add up to more than the number of records |
+
+By default the facet returns its ten most common values. Use `facet_size` to ask for more, up to 100.
+
+Both facets are ordered by count, not by value, so `floor` leads with the busiest level rather than level 1. Sort on `value` if you want them in building order.
 
 ## Get exhibition
 
