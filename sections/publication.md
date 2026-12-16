@@ -25,7 +25,7 @@ Include one or more of the following parameters to filter the items.
 | match | "all" or "any"; controls how many keyword terms must match; default is "all" |
 | person | PERSON ID or pipe separated list of PERSON IDs or PERSON NAME or "any" or "none" |
 | group | GROUP ID or pipe separated list of GROUP IDs or GROUP NAME or "any" or "none" |
-| isinshop | 1 to return only publications for sale in the museums shop; any other value has no effect |
+| isinshop | 1 to return only publications for sale in the museums online shop; any other value has no effect |
 | image | IMAGE ID or pipe separated list of IMAGE IDs or RENDITION NUMBER or "any" or "none" |
 | video | VIDEO ID or pipe separated list of VIDEO IDs or VIDEO DESCRIPTION or "any" or "none" |
 
