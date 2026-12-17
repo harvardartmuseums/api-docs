@@ -25,7 +25,7 @@ Include one or more of the following parameters to filter the items.
 | hasimage | 0 or 1 |
 | keyword | a keyword search string; this parameter searches exhibition titles, description, and people names related to the creation of the exhibition |
 | match | "all" or "any"; controls how many keyword terms must match; default is "all" |
-| venue | “HAM” or "any" or "none" or VENUE ID or pipe separated list of VENUE IDs or VENUE FULLNAME |
+| venue | “HAM” or "external" or "-HAM" or "any" or "none" or VENUE ID or pipe separated list of VENUE IDs or VENUE FULLNAME |
 | gallery | GALLERY NUMBER or pipe separated list of gallery numbers or "any" or "none" |
 | floor | FLOOR NUMBER or pipe separated list of floor numbers or "any" or "none" |
 | person | PERSON ID or pipe separated list of PERSON IDs or PERSON NAME or "any" or "none" |
@@ -42,6 +42,12 @@ Include one or more of the following parameters to filter the items.
 
 > https://api.harvardartmuseums.org/exhibition?venue=HAM  
 > Returns all records for exhibitions that take place at a Harvard Art Museums venue. 
+
+> https://api.harvardartmuseums.org/exhibition?venue=-HAM  
+> Returns the exhibitions that never showed at a Harvard Art Museums venue.
+
+> https://api.harvardartmuseums.org/exhibition?venue=external  
+> Returns the exhibitions that showed somewhere other than a Harvard Art Museums venue, including those that showed at both.
 
 > https://api.harvardartmuseums.org/exhibition?gallery=3610  
 > Returns all records for exhibitions that were held in gallery 3610.
@@ -147,6 +153,18 @@ Include one or more of the following parameters to filter the items.
     ]
 }
 ```
+
+#### Venues
+
+An exhibition records a venue for each place it was shown, and `ishamvenue` marks the ones the museums operate. `venue` reads them.
+
+`venue=HAM` returns the exhibitions shown at a Harvard Art Museums venue. `venue=-HAM` returns every exhibition it does not: those held only elsewhere, and those with no venue recorded, which did not take place here either.   
+
+`venue=external` asks a different question. It asks whether *a* venue is somewhere other than ours, so a touring exhibition that opened here and went on to the Metropolitan Museum of Art answers to `venue=HAM` and `venue=external` both. Use `-HAM` when you want the exhibitions the museums had no part in showing, and `external` when you want the stops made elsewhere.
+
+`venue=any` returns the exhibitions with a venue recorded and `venue=none` the 445 without one. A venue id, a pipe separated list of ids, or a venue's full name each select particular venues, but an id and a name are not interchangeable. `venue=13750` returns the 110 exhibitions recorded against that venue; `venue=The Metropolitan Museum of Art` returns 112, because a second venue id carries the same name. Venue names are not normalised, and one institution can hold several ids — the Fogg is `fullname` “Fogg Art Museum” under one and “Fogg Museum” under another. Use an id when you mean one venue, and `venue=HAM` when you mean the museums.
+
+Because `venue`, `status` and `gallery` each describe a single venue, combining them asks one venue to satisfy all of them at once: `venue=external&status=current` means an exhibition open now at a venue that is not ours. `venue=-HAM` is the exception, since it is a statement about every venue rather than one of them, so it combines as a separate condition.
 
 #### Galleries
 
